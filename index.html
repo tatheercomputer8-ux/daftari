@@ -490,7 +490,7 @@ footer p{margin-top:14px;font-size:.98rem}
   document.getElementById('homeFeatures').innerHTML=features.slice(0,4).map(function(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
 
-  var SB_URL='PASTE_YOUR_SUPABASE_URL',SB_KEY='PASTE_YOUR_SUPABASE_ANON_KEY',MAIL='@daftari-schools.com';
+  var SB_URL='https://srysxpxkbldevgkzbaer.supabase.co',SB_KEY='sb_publishable_u1mXE4VUM0GV8uyO8MHqdA_wiI6Ym2i',MAIL='@daftari-schools.com';
   var sb=null;if(/^https:/.test(SB_URL)&&SB_KEY.indexOf('PASTE')<0&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY);
   var NOSB='The online database is not connected yet. Add the Supabase URL and key at the top of the script in index.html.';
   var me=null,view=-1;
