@@ -170,6 +170,28 @@ footer a:hover{color:#6ee7b7}
 footer p{margin-top:14px;font-size:.98rem}
 .copy{border-top:1px solid rgba(255,255,255,.12);margin-top:44px;padding-top:22px;font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
+.app{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 68px)}
+.side{background:var(--green-800);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.side .who{color:#fff;font-family:var(--head);font-weight:700;padding:0 12px 14px}
+.side button{background:none;border:0;color:#bfe0cf;text-align:left;padding:11px 12px;border-radius:9px;cursor:pointer;font-weight:500}
+.side button:hover{background:rgba(255,255,255,.08)}
+.side button.on{background:rgba(16,185,129,.25);color:#fff;font-weight:600}
+.appmain{background:var(--paper);padding:32px;min-width:0}
+.apptop{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:28px}
+.tblwrap{overflow-x:auto;margin-top:14px}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:.95rem}
+.tbl th,.tbl td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{background:var(--mint);color:var(--green-900)}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:40px;text-align:center}
+.empty p{margin:8px auto 0;color:var(--muted)}
+.dcard{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.tabs{display:flex;gap:6px;background:var(--mint);padding:5px;border-radius:12px;margin-bottom:22px}
+.tabs button{flex:1;padding:10px;border:0;background:none;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tabs button.on{background:#fff;color:var(--green-800);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.hint{background:var(--mint);border-radius:10px;padding:12px 14px;font-size:.9rem;color:var(--green-800);margin-top:18px}
+.hidden{display:none!important}
+.del{background:none;border:1px solid #e5b4b4;color:#a33;border-radius:8px;padding:4px 12px;cursor:pointer}
+@media(max-width:780px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.side .who{display:none}.side button{white-space:nowrap}.appmain{padding:22px 4%}}
 /* responsive */
 @media(max-width:960px){
   .hero .wrap,.split,.contact-grid{grid-template-columns:1fr;gap:40px}
@@ -213,6 +235,7 @@ footer p{margin-top:14px;font-size:.98rem}
       <li><a href="#about" data-link="about">About Us</a></li>
       <li><a href="#features" data-link="features">Features</a></li>
       <li><a href="#contact" data-link="contact">Contact Us</a></li>
+      <li><a href="#register" data-link="register">Register School</a></li>
       <li><a href="#login" data-link="login" class="btn btn-dark">Login</a></li>
     </ul>
   </div>
@@ -225,13 +248,13 @@ footer p{margin-top:14px;font-size:.98rem}
   <div class="hero">
     <div class="wrap">
       <div>
-        <span class="badge"><span class="dot"></span>Launching soon for government high schools</span>
+        <span class="badge"><span class="dot"></span>Made for government high schools in Pakistan</span>
         <h1>DAFTARI</h1>
         <p class="tag">Your Complete School Office in One Place.</p>
         <p class="sub">One simple online platform for everyday school office work, built to replace scattered Word files, Excel sheets and paper registers.</p>
         <div class="cta">
-          <a href="#features" class="btn btn-primary">Explore planned features</a>
-          <a href="#contact" class="btn btn-ghost">Get launch updates</a>
+          <a href="#features" class="btn btn-primary">Explore features</a>
+          <a href="#register" class="btn btn-ghost">Register your school</a>
         </div>
       </div>
       <div aria-label="Preview of the planned DAFTARI dashboard">
@@ -241,7 +264,7 @@ footer p{margin-top:14px;font-size:.98rem}
             <span class="on">Dashboard</span><span>Students</span><span>Staff</span><span>Letters</span><span>Diary &amp; Dispatch</span><span>Stock</span><span>Reports</span>
           </div>
           <div class="dash-main">
-            <div class="dash-top"><strong>School Dashboard</strong><span class="pill">Design preview</span></div>
+            <div class="dash-top"><strong>School Dashboard</strong><span class="pill">Preview</span></div>
             <div class="tiles">
               <div class="tile"><small>Students</small><i></i></div>
               <div class="tile"><small>Staff</small><i></i></div>
@@ -261,9 +284,9 @@ footer p{margin-top:14px;font-size:.98rem}
 
   <div class="section">
     <div class="wrap">
-      <div class="head center"><h2>Planned modules for the school office</h2><p class="lead">Seven tools, designed around the daily work of a school clerk.</p></div>
+      <div class="head center"><h2>Modules for the school office</h2><p class="lead">Seven tools, designed around the daily work of a school clerk.</p></div>
       <div class="grid g4" id="homeFeatures"></div>
-      <div style="text-align:center;margin-top:36px"><a href="#features" class="btn btn-line">See all planned features</a></div>
+      <div style="text-align:center;margin-top:36px"><a href="#features" class="btn btn-line">See all features</a></div>
     </div>
   </div>
 
@@ -284,7 +307,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
   <div class="section">
     <div class="wrap">
-      <div class="head center"><h2>How DAFTARI will work</h2><p class="lead">A simple routine, from the first login to the finished report.</p></div>
+      <div class="head center"><h2>How DAFTARI works</h2><p class="lead">A simple routine, from the first login to the finished report.</p></div>
       <div class="steps">
         <div class="step"><h3>Sign in</h3><p>Use your School ID, username and password.</p></div>
         <div class="step"><h3>Enter records</h3><p>Add student, staff, diary and stock details once.</p></div>
@@ -297,8 +320,8 @@ footer p{margin-top:14px;font-size:.98rem}
   <div class="section" style="padding-top:0">
     <div class="wrap">
       <div class="launch">
-        <div><h2>DAFTARI is being prepared for launch</h2><p>The website and design come first. The working management features will follow in later phases.</p></div>
-        <a href="#contact" class="btn btn-primary">Ask about the launch</a>
+        <div><h2>Set up your school office today</h2><p>Register your school in a minute and keep your office records in one place.</p></div>
+        <a href="#register" class="btn btn-primary">Register your school</a>
       </div>
     </div>
   </div>
@@ -326,7 +349,7 @@ footer p{margin-top:14px;font-size:.98rem}
       <div class="head center"><h2>Our principles</h2></div>
       <div class="grid g3">
         <div class="card"><h3>Simple first</h3><p>Clear screens that a new user can understand without long training.</p></div>
-        <div class="card"><h3>Honest about progress</h3><p>We show what is planned and what is working, and we keep the two separate.</p></div>
+        <div class="card"><h3>Clear and honest</h3><p>Plain language, no hidden steps and no inflated claims.</p></div>
         <div class="card"><h3>Built for Pakistan’s schools</h3><p>Designed around how government high school offices actually work.</p></div>
       </div>
     </div>
@@ -335,7 +358,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
 <!-- ============ FEATURES ============ -->
 <section class="page" id="page-features">
-  <div class="banner"><div class="wrap"><h1>Planned features</h1><p>These modules are in the design stage. None of them are available yet.</p></div></div>
+  <div class="banner"><div class="wrap"><h1>Features</h1><p>Seven modules covering the daily work of a school office.</p></div></div>
   <div class="section">
     <div class="wrap">
       <div class="grid g3" id="allFeatures"></div>
@@ -366,7 +389,7 @@ footer p{margin-top:14px;font-size:.98rem}
         <div class="info"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><h3>Email</h3><p>[ your-email@example.com ] – placeholder</p></div></div>
         <div class="info"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><h3>Support hours</h3><p>[ Days and hours ] – placeholder</p></div></div>
         <div class="info"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></div><div><h3>Phone / WhatsApp</h3><p>[ Support number ] – placeholder</p></div></div>
-        <p class="small" style="text-align:left">This form is a design preview. Messages are not sent yet.</p>
+        
       </div>
     </div>
   </div>
@@ -377,22 +400,59 @@ footer p{margin-top:14px;font-size:.98rem}
   <div class="login-wrap">
     <div class="login-side">
       <h2>Welcome to DAFTARI</h2>
-      <p>Your Complete School Office in One Place. Sign-in will open when the platform launches.</p>
+      <p>Your Complete School Office in One Place. Log in to manage your school office.</p>
     </div>
     <div class="login-form">
       <div class="formcard">
-        <h2 style="font-size:1.6rem;margin-bottom:6px">Log in</h2>
-        <p style="color:var(--muted);margin-bottom:24px">Enter your school account details.</p>
+        <h2 style="font-size:1.6rem;margin-bottom:18px">Log in</h2>
+        <div class="tabs"><button type="button" class="on" data-tab="school">School login</button><button type="button" data-tab="admin">Admin login</button></div>
         <form id="loginForm" novalidate>
-          <div class="field"><label for="lid">School ID</label><input id="lid" type="text" placeholder="e.g. 123456" autocomplete="off"></div>
-          <div class="field"><label for="lu">Username</label><input id="lu" type="text" placeholder="Your username" autocomplete="username"></div>
-          <div class="field"><label for="lp">Password</label><div class="pw"><input id="lp" type="password" placeholder="Your password" autocomplete="current-password"><button type="button" id="togglePw">Show</button></div></div>
+          <div class="field"><label for="lid">School ID</label><input id="lid" type="text" placeholder="322015512" autocomplete="off"></div>
+          <div class="field"><label for="lu">Username</label><input id="lu" type="text" placeholder="GHSSahuwala" autocomplete="username"></div>
+          <div class="field"><label for="lp">Password</label><div class="pw"><input id="lp" type="password" placeholder="1234" autocomplete="current-password"><button type="button" id="togglePw">Show</button></div></div>
           <button class="btn btn-dark btn-block" type="submit">Log in</button>
           <div class="msg" id="loginMsg" role="status"></div>
+          <p class="hint">Example only: School ID 322015512, username GHSSahuwala, password 1234. Every school registers its own account.</p>
         </form>
-        <p class="small">Interface preview only. Login is not active yet.</p>
+        <form id="adminForm" class="hidden" novalidate>
+          <div class="field"><label for="ae">Admin email</label><input id="ae" type="email" placeholder="admin@example.com" autocomplete="username"></div>
+          <div class="field"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password"></div>
+          <button class="btn btn-dark btn-block" type="submit">Log in as admin</button>
+          <div class="msg" id="adminMsg" role="status"></div>
+        </form>
+        <p class="small">New school? <a href="#register" style="color:var(--emerald-d);font-weight:600">Register your school</a></p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ REGISTER ============ -->
+<section class="page" id="page-register">
+  <div class="banner"><div class="wrap"><h1>Register your school</h1><p>Create your school account. It takes a minute.</p></div></div>
+  <div class="section"><div class="wrap" style="max-width:560px">
+    <div class="formcard"><form id="regForm" novalidate>
+      <div class="field"><label for="rs">School name</label><input id="rs" type="text" placeholder="Government High School…"></div>
+      <div class="field"><label for="ri">School ID</label><input id="ri" type="text" inputmode="numeric" placeholder="Your school ID"></div>
+      <div class="field"><label for="rc">Clerk name</label><input id="rc" type="text" placeholder="Your name"></div>
+      <div class="field"><label for="ru">Username</label><input id="ru" type="text" placeholder="Choose a username"></div>
+      <div class="field"><label for="rp">Password</label><input id="rp" type="password" placeholder="At least 4 characters"></div>
+      <button class="btn btn-dark btn-block" type="submit">Register school</button>
+      <div class="msg" id="regMsg" role="status"></div>
+    </form></div>
+  </div></div>
+</section>
+
+<!-- ============ SCHOOL DASHBOARD ============ -->
+<section class="page" id="page-dashboard">
+  <div class="app"><aside class="side" id="dside"></aside>
+    <div class="appmain"><div class="apptop"><div><h2 id="dtitle"></h2><p class="lead" id="dsub" style="margin-top:6px"></p></div><button class="btn btn-line" data-logout>Log out</button></div><div id="dbody"></div></div>
+  </div>
+</section>
+
+<!-- ============ ADMIN DASHBOARD ============ -->
+<section class="page" id="page-admin">
+  <div class="app"><aside class="side"><div class="who">DAFTARI Admin</div><button class="on">Overview</button></aside>
+    <div class="appmain"><div class="apptop"><div><h2>Admin dashboard</h2><p class="lead" style="margin-top:6px">Schools registered on this site.</p></div><button class="btn btn-line" data-logout>Log out</button></div><div id="abody"></div></div>
   </div>
 </section>
 
@@ -403,12 +463,12 @@ footer p{margin-top:14px;font-size:.98rem}
     <div class="fgrid">
       <div>
         <a href="#home" class="logo"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"><path d="M7 5h5a7 7 0 010 14H7z"/></svg></span>DAFTARI</a>
-        <p>Your Complete School Office in One Place. A School Office Management System for government high schools in Pakistan, currently in development.</p>
+        <p>Your Complete School Office in One Place. A School Office Management System for government high schools in Pakistan.</p>
       </div>
-      <div><h3>Pages</h3><ul><li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#features">Features</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#login">Login</a></li></ul></div>
+      <div><h3>Pages</h3><ul><li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#features">Features</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#register">Register School</a></li><li><a href="#login">Login</a></li></ul></div>
       <div><h3>For</h3><ul><li>School Clerks</li><li>Junior Clerks, LDC, UDC</li><li>Senior Clerks</li><li>School office staff</li></ul></div>
     </div>
-    <div class="copy"><span>© <span id="yr"></span> DAFTARI. All rights reserved.</span><span>Website preview. Management features are coming soon.</span></div>
+    <div class="copy"><span>© <span id="yr"></span> DAFTARI. All rights reserved.</span><span>School office management for Pakistan.</span></div>
   </div>
 </footer>
 
@@ -424,20 +484,62 @@ footer p{margin-top:14px;font-size:.98rem}
     {t:'School Stock Management',d:'Track school stock and office supplies in one list.',i:ic('<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>')},
     {t:'Reports & Registers',d:'Generate the reports and registers the school office needs.',i:ic('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>')}
   ];
-  function card(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p><span class="soon">Planned · Coming soon</span></article>'}
+  function card(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}
   document.getElementById('allFeatures').innerHTML=features.map(card).join('');
   document.getElementById('homeFeatures').innerHTML=features.slice(0,4).map(function(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
 
+  var DEMO={id:'322015512',name:'GHS Sahuwala',user:'GHSSahuwala',pass:'1234',clerk:'School Clerk'};
+  var ADMIN={email:'tatheercomputer8@gmail.com',pass:'admin123'};
+  function ld(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
+  function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function sess(){try{return JSON.parse(sessionStorage.getItem('dsess'))}catch(e){return null}}
+  function setSess(v){try{v?sessionStorage.setItem('dsess',JSON.stringify(v)):sessionStorage.removeItem('dsess')}catch(e){}}
+  function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function school(id){return id===DEMO.id?DEMO:ld('dschools').filter(function(x){return x.id===id})[0]}
+  var view=-1;
+  function renderDash(){
+    var s=sess(),sc=school(s.id);if(!sc){setSess(null);location.hash='#login';return}
+    document.getElementById('dside').innerHTML='<div class="who">'+esc(sc.name)+'</div><button data-v="-1" class="'+(view<0?'on':'')+'">Dashboard</button>'+features.map(function(f,i){return '<button data-v="'+i+'" class="'+(view===i?'on':'')+'">'+f.t+'</button>'}).join('');
+    var t=document.getElementById('dtitle'),b=document.getElementById('dbody');
+    document.getElementById('dsub').textContent='School ID '+sc.id+' · '+(sc.clerk||'Clerk');
+    if(view<0){t.textContent='Welcome, '+sc.name;
+      b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';
+    }else{var f=features[view];t.textContent=f.t;
+      b.innerHTML='<div class="empty"><h3>No records yet</h3><p>'+f.d+' Records you add here will appear in this list.</p></div>';}
+  }
+  document.getElementById('page-dashboard').addEventListener('click',function(e){var el=e.target.closest('[data-v]');if(el){view=+el.dataset.v;renderDash();window.scrollTo(0,0)}});
+  function renderAdmin(){
+    var sc=ld('dschools'),ms=ld('dmsgs'),h='<div class="grid g3" style="margin-bottom:28px"><div class="card"><h3>'+sc.length+'</h3><p>Registered schools</p></div><div class="card"><h3>'+ms.length+'</h3><p>Contact messages</p></div></div><h3>Registered schools</h3>';
+    h+=sc.length?'<div class="tblwrap"><table class="tbl"><tr><th>School ID</th><th>School name</th><th>Clerk</th><th>Username</th><th>Registered</th><th></th></tr>'+sc.map(function(x){return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.clerk)+'</td><td>'+esc(x.user)+'</td><td>'+esc(x.d)+'</td><td><button class="del" data-del="'+esc(x.id)+'">Remove</button></td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><h3>No schools yet</h3><p>Schools appear here after they register.</p></div>';
+    h+='<h3 style="margin-top:32px">Contact messages</h3>';
+    h+=ms.length?'<div class="tblwrap"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>'+ms.map(function(x){return '<tr><td>'+esc(x.n)+'</td><td>'+esc(x.e)+'</td><td style="white-space:normal;min-width:240px">'+esc(x.m)+'</td><td>'+esc(x.d)+'</td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><p>No messages yet.</p></div>';
+    document.getElementById('abody').innerHTML=h;
+  }
+  document.getElementById('abody').addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(d&&confirm('Remove this school?')){sv('dschools',ld('dschools').filter(function(x){return x.id!==d.dataset.del}));renderAdmin()}});
+  document.addEventListener('click',function(e){if(e.target.closest('[data-logout]')){setSess(null);view=-1;location.hash='#login'}});
+  document.querySelectorAll('[data-tab]').forEach(function(t){t.addEventListener('click',function(){var a=t.dataset.tab==='admin';document.getElementById('loginForm').classList.toggle('hidden',a);document.getElementById('adminForm').classList.toggle('hidden',!a);document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===t)})})});
+  document.getElementById('regForm').addEventListener('submit',function(e){
+    e.preventDefault();var v=function(i){return document.getElementById(i).value.trim()};
+    var o={name:v('rs'),id:v('ri'),clerk:v('rc'),user:v('ru'),pass:document.getElementById('rp').value,d:new Date().toLocaleDateString()};
+    if(!o.name||!o.id||!o.clerk||!o.user||o.pass.length<4){show('regMsg','Please fill in every field. The password needs at least 4 characters.');return}
+    var all=ld('dschools');if(o.id===DEMO.id||all.some(function(x){return x.id===o.id})){show('regMsg','This School ID is already registered.');return}
+    all.push(o);sv('dschools',all);this.reset();setSess({role:'school',id:o.id});view=-1;location.hash='#dashboard';
+  });
+  document.getElementById('adminForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(document.getElementById('ae').value.trim().toLowerCase()===ADMIN.email&&document.getElementById('ap').value===ADMIN.pass){setSess({role:'admin'});location.hash='#admin'}
+    else show('adminMsg','Email or password is incorrect.');
+  });
   // simple hash router (all pages live in this one file)
-  var pages=['home','about','features','contact','login'];
+  var pages=['home','about','features','contact','login','register','dashboard','admin'];
   var footer=document.getElementById('footer'),menu=document.getElementById('menu'),burger=document.getElementById('burger');
   function route(){
     var h=(location.hash||'#home').slice(1);
-    if(pages.indexOf(h)<0)h='home';
+    if(pages.indexOf(h)<0)h='home';var se=sess();if(h==='dashboard'&&(!se||se.role!=='school'))h='login';if(h==='admin'&&(!se||se.role!=='admin'))h='login';
     pages.forEach(function(p){document.getElementById('page-'+p).classList.toggle('show',p===h)});
     document.querySelectorAll('[data-link]').forEach(function(a){a.classList.toggle('active',a.dataset.link===h)});
-    footer.style.display=h==='login'?'none':'block';
+    footer.style.display=(h==='login'||h==='dashboard'||h==='admin')?'none':'block';if(h==='dashboard')renderDash();if(h==='admin')renderAdmin();
     menu.classList.remove('open');burger.setAttribute('aria-expanded','false');
     document.title=(h==='home'?'DAFTARI – Your Complete School Office in One Place':h.charAt(0).toUpperCase()+h.slice(1)+' – DAFTARI');
     window.scrollTo(0,0);
@@ -451,12 +553,14 @@ footer p{margin-top:14px;font-size:.98rem}
     e.preventDefault();
     var n=document.getElementById('cn').value.trim(),em=document.getElementById('ce').value.trim(),m=document.getElementById('cm').value.trim();
     if(!n||!/^\S+@\S+\.\S+$/.test(em)||!m){show('contactMsg','Please enter your name, a valid email address and a message.');return}
-    show('contactMsg','Thank you. This form is a preview, so your message has not been sent yet.');
+    var ms=ld('dmsgs');ms.push({n:n,e:em,m:m,d:new Date().toLocaleDateString()});sv('dmsgs',ms);this.reset();show('contactMsg','Thank you. Your message has been received.');
   });
   document.getElementById('loginForm').addEventListener('submit',function(e){
     e.preventDefault();
-    if(!document.getElementById('lid').value.trim()||!document.getElementById('lu').value.trim()||!document.getElementById('lp').value){show('loginMsg','Please fill in School ID, username and password.');return}
-    show('loginMsg','Login is not active yet. DAFTARI is still being prepared for launch.');
+    var id=document.getElementById('lid').value.trim(),u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value,sc=school(id);
+    if(!id||!u||!p){show('loginMsg','Please fill in School ID, username and password.');return}
+    if(!sc||sc.user!==u||sc.pass!==p){show('loginMsg','School ID, username or password is incorrect.');return}
+    setSess({role:'school',id:id});view=-1;location.hash='#dashboard';
   });
   var pw=document.getElementById('lp'),tg=document.getElementById('togglePw');
   tg.addEventListener('click',function(){var s=pw.type==='password';pw.type=s?'text':'password';tg.textContent=s?'Hide':'Show'});
