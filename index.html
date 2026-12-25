@@ -237,6 +237,9 @@ footer p{margin-top:14px;font-size:.98rem}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
+.bdg{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:600}
+.bdg.ok{background:#d1fae5;color:#065f46}.bdg.warn{background:#fef3c7;color:#92400e}.bdg.mut{background:#eef2ef;color:var(--muted)}
+.tb .tl input{width:auto}
 /* layout polish */
 .appmain{overflow-x:hidden}
 .tabs{flex-wrap:wrap}.tabs button{min-width:max-content}
@@ -548,7 +551,7 @@ footer p{margin-top:14px;font-size:.98rem}
     var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
     if(view<0){t.textContent='Welcome, '+sc.name;
       b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
-    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}
+    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}
     b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
     loadRecs();
   }
@@ -788,6 +791,121 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
       else sact(a);
     }
   });
+/* ===== DIARY & DISPATCH ===== */
+  var DD={tab:'in',data:{in:[],out:[]},f:{q:'',from:'',to:''},edit:null};
+  var DC={
+    in:{table:'inward',pre:'IN-',noL:'Diary number',dL:'Received date',pL:'Received from',vL:'Received through',acc:'application/pdf,image/*',reg:'Inward Diary Register (Received Letters)',rL:'Remarks / Action taken',fL:'Upload letter (PDF or image)'},
+    out:{table:'outward',pre:'OUT-',noL:'Dispatch number',dL:'Dispatch date',pL:'Sent to',vL:'Dispatch through',acc:'application/pdf',reg:'Dispatch Register (Sent Letters)',rL:'Remarks',fL:'Upload letter (PDF)'}};
+  var VIA=['By Hand','Post','Courier','Email'];
+  function fno(k,n){return DC[k].pre+String(n).padStart(4,'0')}
+  function dmy(d){var p=(d||'').split('-');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:''}
+  function nextNo(k){return DD.data[k].reduce(function(m,x){return Math.max(m,x.entry_no)},0)+1}
+  function renderDiary(){
+    DD.edit=null;
+    $('dbody').innerHTML='<div class="grid g2" id="dstats" style="margin-bottom:20px"></div><div class="tabs" id="ddtabs"><button data-dd="in">Inward Diary</button><button data-dd="out">Outward Dispatch</button></div><div id="ddwork">Loading…</div>';
+    loadDiary().then(function(ok){if(ok)drawDiary()});
+  }
+  async function loadDiary(){
+    var a=await sb.from('inward').select('*').order('entry_no',{ascending:false}),b=await sb.from('outward').select('*').order('entry_no',{ascending:false});
+    if(a.error||b.error){var w=$('ddwork');if(w)w.textContent='Could not load. Please run diary.sql in Supabase first.';return false}
+    DD.data.in=a.data;DD.data.out=b.data;return true;
+  }
+  function dForm(k){
+    var c=DC[k],o=k==='out';
+    return '<form id="xForm" class="formcard" style="margin-bottom:18px" novalidate><div class="grid g3"><div class="field"><label for="xn">'+c.noL+' (automatic)</label><input id="xn" readonly></div>'+fld('xd',c.dL,'date',1)+fld('xl','Letter number','text',0)+fld('xp',c.pL,'text',1)+fld('xs','Subject','text',1)+'<div class="field"><label for="xv">'+c.vL+' *</label><select id="xv">'+VIA.map(function(v){return '<option>'+v+'</option>'}).join('')+'</select></div>'+(o?fld('xt','Tracking number','text',0):'')+'<div class="field"><label for="xr">'+c.rL+'</label><input id="xr" type="text"></div><div class="field"><label for="xf">'+c.fL+'</label><input id="xf" type="file" accept="'+c.acc+'"><small id="xcur" style="color:var(--muted)"></small></div></div><button class="btn btn-dark" type="submit" id="xBtn">Save entry</button> <button class="btn btn-line hidden" type="button" id="xCancel">Cancel edit</button><div class="msg" id="xMsg" role="status"></div></form>'+
+    '<div class="tb"><input id="xq" class="tbt" type="search" placeholder="Search number, letter no, subject or name"><label class="tl">From <input id="xfrom" type="date"></label><label class="tl">To <input id="xto" type="date"></label><button type="button" id="xClear">Clear</button><button type="button" id="xPrint" class="pri">Print register</button><button type="button" id="xPdf">PDF</button><button type="button" id="xCsv">CSV</button></div><div id="xlist"></div>';
+  }
+  function drawDiary(){
+    var k=DD.tab;
+    document.querySelectorAll('[data-dd]').forEach(function(b){b.classList.toggle('on',b.dataset.dd===k)});
+    $('ddwork').innerHTML=dForm(k);
+    $('xq').value=DD.f.q;$('xfrom').value=DD.f.from;$('xto').value=DD.f.to;
+    resetDForm();drawList();
+  }
+  function resetDForm(){var k=DD.tab;DD.edit=null;$('xForm').reset();$('xn').value=fno(k,nextNo(k));$('xBtn').textContent='Save entry';$('xCancel').classList.add('hidden');$('xcur').textContent=''}
+  function filt(k){
+    var f=DD.f,q=f.q.toLowerCase();
+    return DD.data[k].filter(function(x){
+      var t=(fno(k,x.entry_no)+' '+(x.letter_no||'')+' '+x.party+' '+x.subject+' '+(x.remarks||'')+' '+(x.tracking||'')).toLowerCase();
+      return (!q||t.indexOf(q)>=0)&&(!f.from||x.entry_date>=f.from)&&(!f.to||x.entry_date<=f.to);
+    });
+  }
+  function drawList(){
+    var k=DD.tab,c=DC[k],o=k==='out',a=filt(k),l=$('xlist');
+    $('dstats').innerHTML='<div class="icard"><small>Total received letters</small><strong style="font-size:1.8rem">'+DD.data.in.length+'</strong></div><div class="icard"><small>Total dispatched letters</small><strong style="font-size:1.8rem">'+DD.data.out.length+'</strong></div>';
+    if(!l)return;
+    l.innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Showing '+a.length+' of '+DD.data[k].length+'</p><div class="tblwrap"><table class="tbl"><tr><th>'+(o?'Dispatch':'Diary')+' no</th><th>Date</th><th>Letter no</th><th>'+(o?'Sent to':'Received from')+'</th><th>Subject</th><th>Through</th>'+(o?'<th>Tracking</th>':'')+'<th>Remarks</th><th>Status</th><th>Letter</th><th></th></tr>'+a.map(function(x){
+      var st=o?(x.tracking?'<span class="bdg ok">Tracked</span>':'<span class="bdg mut">Sent</span>'):(x.remarks?'<span class="bdg ok">Action taken</span>':'<span class="bdg warn">Pending</span>');
+      return '<tr><td><b>'+fno(k,x.entry_no)+'</b></td><td>'+dmy(x.entry_date)+'</td><td>'+esc(x.letter_no)+'</td><td>'+esc(x.party)+'</td><td style="white-space:normal;min-width:180px">'+esc(x.subject)+'</td><td>'+esc(x.via)+'</td>'+(o?'<td>'+esc(x.tracking)+'</td>':'')+'<td style="white-space:normal;min-width:140px">'+esc(x.remarks)+'</td><td>'+st+'</td><td>'+(x.file_path?'<button class="del edit" data-xview="'+x.id+'">View</button>':'<span class="bdg mut">No file</span>')+'</td><td><button class="del edit" data-xedit="'+x.id+'">Edit</button> <button class="del" data-xdel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':empty('No records found','Add an entry using the form above, or change the search and date filters.');
+  }
+  async function saveDiary(){
+    var k=DD.tab,c=DC[k],v=function(i){return $(i).value.trim()};
+    if(!v('xd')||!v('xp')||!v('xs')||!v('xv')){show('xMsg','Please fill in the date, '+c.pL.toLowerCase()+', subject and mode.');return}
+    var file=$('xf').files[0];
+    if(file){
+      if(file.size>5*1024*1024){show('xMsg','The file is larger than 5 MB.');return}
+      var okType=file.type==='application/pdf'||(k==='in'&&file.type.indexOf('image/')===0);
+      if(!okType){show('xMsg',k==='in'?'Please choose a PDF or an image.':'Please choose a PDF file.');return}
+    }
+    var o={entry_date:v('xd'),letter_no:v('xl')||null,party:v('xp'),subject:v('xs'),via:v('xv'),tracking:k==='out'?(v('xt')||null):null,remarks:v('xr')||null};
+    var old=DD.edit?DD.data[k].filter(function(x){return x.id===DD.edit})[0]:null;
+    $('xBtn').disabled=true;
+    if(file){
+      var path=me.school.id+'/'+k+'/'+Date.now()+'-'+file.name.replace(/[^\w.\-]/g,'_');
+      var u=await sb.storage.from('letters').upload(path,file,{contentType:file.type});
+      if(u.error){$('xBtn').disabled=false;show('xMsg','Could not upload the file. Please try again.');return}
+      o.file_path=path;o.file_name=file.name;
+    }
+    var r;
+    if(old){r=await sb.from(c.table).update(o).eq('id',old.id);if(!r.error&&file&&old.file_path)await sb.storage.from('letters').remove([old.file_path])}
+    else{for(var t=0;t<3;t++){r=await sb.from(c.table).insert(Object.assign({school:me.school.id,entry_no:nextNo(k)},o));if(!r.error||r.error.code!=='23505')break;await loadDiary()}}
+    $('xBtn').disabled=false;
+    if(r.error){if(file)await sb.storage.from('letters').remove([o.file_path]);show('xMsg','Could not save. Please try again.');return}
+    await loadDiary();resetDForm();drawList();toast(old?'Entry updated':'Entry saved');
+  }
+  function startEdit(id){
+    var k=DD.tab,x=DD.data[k].filter(function(y){return String(y.id)===id})[0];if(!x)return;
+    setv({xn:fno(k,x.entry_no),xd:x.entry_date,xl:x.letter_no,xp:x.party,xs:x.subject,xv:x.via,xt:x.tracking,xr:x.remarks});
+    DD.edit=x.id;$('xBtn').textContent='Update entry';$('xCancel').classList.remove('hidden');
+    $('xcur').textContent=x.file_name?'Current file: '+x.file_name+' (choose a new file to replace it)':'';
+    $('xForm').scrollIntoView({behavior:'smooth'});
+  }
+  async function viewFile(id){
+    var x=DD.data[DD.tab].filter(function(y){return String(y.id)===id})[0];if(!x||!x.file_path)return;
+    var w=window.open('','_blank'),r=await sb.storage.from('letters').createSignedUrl(x.file_path,300);
+    if(r.error){if(w)w.close();toast('Could not open the file');return}
+    if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl;
+  }
+  async function delEntry(id){
+    var k=DD.tab,x=DD.data[k].filter(function(y){return String(y.id)===id})[0];if(!x||!confirm('Delete this entry?'))return;
+    var r=await sb.from(DC[k].table).delete().eq('id',x.id);if(r.error){toast('Could not delete');return}
+    if(x.file_path)await sb.storage.from('letters').remove([x.file_path]);
+    await loadDiary();if(DD.edit===x.id)resetDForm();drawList();toast('Entry deleted');
+  }
+  function regHTML(k){
+    var o=k==='out',a=filt(k).slice().reverse(),f=DD.f,rng=(f.from||f.to)?'<p>Period: '+(dmy(f.from)||'start')+' to '+(dmy(f.to)||'today')+'</p>':'';
+    return '<div style="padding:10mm;font-family:Arial,sans-serif"><h2 style="margin:0">'+S()+'</h2><h3 style="margin:4px 0">'+DC[k].reg+'</h3>'+rng+'<p>Total entries: '+a.length+' · Printed on '+new Date().toLocaleDateString('en-GB')+'</p><table style="width:100%;border-collapse:collapse;font-size:11px"><tr>'+['No','Date','Letter no',o?'Sent to':'Received from','Subject','Through'].concat(o?['Tracking']:[]).concat(['Remarks']).map(function(h){return '<th style="border:1px solid #000;padding:4px 6px;background:#e8f6ef;text-align:left">'+h+'</th>'}).join('')+'</tr>'+a.map(function(x){return '<tr>'+[fno(k,x.entry_no),dmy(x.entry_date),x.letter_no,x.party,x.subject,x.via].concat(o?[x.tracking]:[]).concat([x.remarks]).map(function(t){return '<td style="border:1px solid #000;padding:4px 6px">'+esc(t)+'</td>'}).join('')+'</tr>'}).join('')+'</table><p style="margin-top:40px;text-align:right">Headmaster / Principal signature: ______________________</p></div>';
+  }
+  function diaryCsv(k){
+    var o=k==='out',h=['No','Date','Letter no',o?'Sent to':'Received from','Subject','Through'].concat(o?['Tracking']:[]).concat(['Remarks']);
+    return '\ufeff'+[h].concat(filt(k).slice().reverse().map(function(x){return [fno(k,x.entry_no),dmy(x.entry_date),x.letter_no,x.party,x.subject,x.via].concat(o?[x.tracking]:[]).concat([x.remarks])})).map(function(r){return r.map(function(t){return '"'+String(t==null?'':t).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  }
+  function dl(name,text,type){var u=URL.createObjectURL(new Blob([text],{type:type})),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+  pd.addEventListener('click',function(e){
+    var t=e.target,x,k=DD.tab;
+    if(x=t.closest('[data-dd]')){DD.tab=x.dataset.dd;DD.edit=null;drawDiary()}
+    else if(x=t.closest('[data-xedit]'))startEdit(x.dataset.xedit);
+    else if(x=t.closest('[data-xdel]'))delEntry(x.dataset.xdel);
+    else if(x=t.closest('[data-xview]'))viewFile(x.dataset.xview);
+    else if(t.id==='xCancel')resetDForm();
+    else if(t.id==='xClear'){DD.f={q:'',from:'',to:''};$('xq').value='';$('xfrom').value='';$('xto').value='';drawList()}
+    else if(t.id==='xPrint')popup(regHTML(k),DC[k].reg,'@page{size:A4 landscape;margin:0}');
+    else if(t.id==='xCsv')dl((k==='in'?'inward-diary':'dispatch-register')+'.csv',diaryCsv(k),'text/csv;charset=utf-8');
+    else if(t.id==='xPdf'){if(!window.html2pdf){alert('PDF tool could not load. Use Print and choose Save as PDF.');return}html2pdf().set({margin:0,filename:(k==='in'?'inward-diary':'dispatch-register')+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from(regHTML(k),'string').save()}
+  });
+  pd.addEventListener('input',function(e){if(e.target.id==='xq'){DD.f.q=e.target.value;drawList()}});
+  pd.addEventListener('change',function(e){if(e.target.id==='xfrom'){DD.f.from=e.target.value;drawList()}else if(e.target.id==='xto'){DD.f.to=e.target.value;drawList()}});
+  pd.addEventListener('submit',function(e){if(e.target.id==='xForm'){e.preventDefault();saveDiary()}});
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
     if(r.error){l.textContent='Could not load records. Please try again.';return}
