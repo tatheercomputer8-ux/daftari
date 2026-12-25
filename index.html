@@ -238,7 +238,7 @@ footer p{margin-top:14px;font-size:.98rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 .bdg{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:600}
-.bdg.ok{background:#d1fae5;color:#065f46}.bdg.warn{background:#fef3c7;color:#92400e}.bdg.mut{background:#eef2ef;color:var(--muted)}
+.bdg.ok{background:#d1fae5;color:#065f46}.bdg.warn{background:#fef3c7;color:#92400e}.bdg.bad{background:#fee2e2;color:#991b1b}.bdg.mut{background:#eef2ef;color:var(--muted)}
 .tb .tl input{width:auto}
 /* layout polish */
 .appmain{overflow-x:hidden}
@@ -551,7 +551,7 @@ footer p{margin-top:14px;font-size:.98rem}
     var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
     if(view<0){t.textContent='Welcome, '+sc.name;
       b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
-    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}
+    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}
     b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
     loadRecs();
   }
@@ -906,6 +906,143 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
   pd.addEventListener('input',function(e){if(e.target.id==='xq'){DD.f.q=e.target.value;drawList()}});
   pd.addEventListener('change',function(e){if(e.target.id==='xfrom'){DD.f.from=e.target.value;drawList()}else if(e.target.id==='xto'){DD.f.to=e.target.value;drawList()}});
   pd.addEventListener('submit',function(e){if(e.target.id==='xForm'){e.preventDefault();saveDiary()}});
+/* ===== SCHOOL STOCK ===== */
+  var LOW=5,CATS=['Furniture','IT & Electronics','Stationery','Sports Equipment','Other'],UNITS=['Pieces','Boxes','Packs','Sets','Reams','Pairs','Dozens','Other'],CONDS=['New','Good','Damaged'],ISS=['Teacher','Class','Office','Other'];
+  var SK={tab:'reg',items:[],moves:[],f:{q:'',cat:'',st:''},h:{q:'',type:'',from:'',to:''},edit:null,view:null};
+  function icode(n){return 'ITM-'+String(n).padStart(4,'0')}
+  function fq(n){return String(Math.round(Number(n)*100)/100)}
+  function today(){return new Date().toISOString().slice(0,10)}
+  function so(a,sel,ph){return (ph?'<option value="">'+ph+'</option>':'')+a.map(function(v){return '<option'+(v===sel?' selected':'')+'>'+v+'</option>'}).join('')}
+  function sitem(id){return SK.items.filter(function(x){return String(x.id)===String(id)})[0]}
+  function renderStock(){
+    SK.edit=null;SK.view=null;
+    $('dbody').innerHTML='<div class="grid g4" id="sstats" style="margin-bottom:20px"></div><div class="tabs" id="sktabs"><button data-sk="reg">Stock Register</button><button data-sk="add">Add Stock</button><button data-sk="in">Stock In</button><button data-sk="out">Stock Out</button><button data-sk="hist">History</button></div><div id="skwork">Loading…</div>';
+    loadStock().then(function(ok){if(ok)drawStock()});
+  }
+  async function loadStock(){
+    var a=await sb.from('stock_items').select('*').order('item_no'),b=await sb.from('stock_moves').select('*').order('created_at',{ascending:false});
+    if(a.error||b.error){var w=$('skwork');if(w)w.textContent='Could not load. Please run stock.sql in Supabase first.';return false}
+    SK.items=a.data;SK.moves=b.data;return true;
+  }
+  function skStats(){
+    var a=SK.items,tq=a.reduce(function(s,x){return s+Number(x.qty)},0);
+    var c=function(l,v){return '<div class="icard"><small>'+l+'</small><strong style="font-size:1.8rem">'+v+'</strong></div>'};
+    $('sstats').innerHTML=c('Total items',a.length)+c('Total available quantity',fq(tq))+c('Damaged items',a.filter(function(x){return x.cond==='Damaged'}).length)+c('Low stock items (5 or less)',a.filter(function(x){return Number(x.qty)<=LOW}).length);
+  }
+  function drawStock(){
+    var t=SK.tab,w=$('skwork');skStats();
+    document.querySelectorAll('[data-sk]').forEach(function(b){b.classList.toggle('on',b.dataset.sk===t)});
+    if(t==='reg'){
+      w.innerHTML='<div class="tb"><input id="fq" class="tbt" type="search" placeholder="Search item name or code"><select id="fcat">'+so(CATS,SK.f.cat,'All categories')+'</select><select id="fst"><option value="">All items</option><option value="low">Low stock report</option><option value="out">Out of stock report</option><option value="dmg">Damaged items report</option></select><button type="button" id="kClear">Clear</button><button type="button" id="kPrint" class="pri">Print register</button><button type="button" id="kPdf">PDF</button><button type="button" id="kCsv">CSV</button></div><div id="kview"></div><div id="klist"></div>';
+      $('fq').value=SK.f.q;$('fst').value=SK.f.st;drawReg();
+    }else if(t==='add')addForm();
+    else if(t==='in'||t==='out')moveForm(t);
+    else{
+      w.innerHTML='<div class="tb"><input id="hq" class="tbt" type="search" placeholder="Search item, source or purpose"><select id="ht"><option value="">Stock In and Out</option><option value="in">Stock In only</option><option value="out">Stock Out only</option></select><label class="tl">From <input id="hf" type="date"></label><label class="tl">To <input id="hto" type="date"></label><button type="button" id="hClear">Clear</button><button type="button" id="hPrint" class="pri">Print history</button><button type="button" id="hPdf">PDF</button><button type="button" id="hCsv">CSV</button></div><div id="hlist"></div>';
+      $('hq').value=SK.h.q;$('ht').value=SK.h.type;$('hf').value=SK.h.from;$('hto').value=SK.h.to;drawHist();
+    }
+  }
+  function sfilt(){
+    var f=SK.f,q=f.q.toLowerCase();
+    return SK.items.filter(function(x){
+      return (!q||(icode(x.item_no)+' '+x.name).toLowerCase().indexOf(q)>=0)&&(!f.cat||x.category===f.cat)&&(!f.st||(f.st==='low'&&Number(x.qty)<=LOW)||(f.st==='out'&&Number(x.qty)<=0)||(f.st==='dmg'&&x.cond==='Damaged'));
+    });
+  }
+  function qb(x){var n=Number(x.qty);return n<=0?'<span class="bdg bad">Out of stock</span>':(n<=LOW?'<span class="bdg warn">Low: '+fq(n)+'</span>':'<b>'+fq(n)+'</b>')}
+  function cb(c){return '<span class="bdg '+(c==='Damaged'?'bad':c==='New'?'ok':'mut')+'">'+esc(c)+'</span>'}
+  function drawReg(){
+    var a=sfilt(),l=$('klist');if(!l)return;
+    l.innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Showing '+a.length+' of '+SK.items.length+' items</p><div class="tblwrap"><table class="tbl"><tr><th>Item code</th><th>Item name</th><th>Category</th><th>Available</th><th>Unit</th><th>Condition</th><th>Purchase date</th><th></th></tr>'+a.map(function(x){return '<tr><td><b>'+icode(x.item_no)+'</b></td><td style="white-space:normal;min-width:150px">'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+qb(x)+'</td><td>'+esc(x.unit)+'</td><td>'+cb(x.cond)+'</td><td>'+dmy(x.buy_date)+'</td><td><button class="del edit" data-kview="'+x.id+'">View</button> <button class="del edit" data-kedit="'+x.id+'">Edit</button> <button class="del" data-kdel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':empty('No stock items found','Add your first item from the Add Stock tab, or change the search and filters.');
+  }
+  function mvRows(a){return a.map(function(m){var it=sitem(m.item)||{};return [dmy(m.move_date),icode(it.item_no||0),it.name||'',m.kind==='in'?'Stock In':'Stock Out',fq(m.qty)+' '+(it.unit||''),m.party,m.purpose,m.remarks]})}
+  function hfilt(){
+    var h=SK.h,q=h.q.toLowerCase();
+    return SK.moves.filter(function(m){var it=sitem(m.item)||{};return (!q||((it.name||'')+' '+icode(it.item_no||0)+' '+(m.party||'')+' '+(m.purpose||'')+' '+(m.remarks||'')).toLowerCase().indexOf(q)>=0)&&(!h.type||m.kind===h.type)&&(!h.from||m.move_date>=h.from)&&(!h.to||m.move_date<=h.to)});
+  }
+  function drawHist(){
+    var a=hfilt(),l=$('hlist');if(!l)return;
+    l.innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Showing '+a.length+' of '+SK.moves.length+' transactions</p><div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>Code</th><th>Item</th><th>Type</th><th>Quantity</th><th>Source / Issued to</th><th>Purpose</th><th>Remarks</th></tr>'+a.map(function(m,i){var r=mvRows([m])[0];return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td style="white-space:normal;min-width:140px">'+esc(r[2])+'</td><td><span class="bdg '+(m.kind==='in'?'ok':'warn')+'">'+r[3]+'</span></td><td><b>'+esc(r[4])+'</b></td><td>'+esc(r[5])+'</td><td>'+esc(r[6])+'</td><td>'+esc(r[7])+'</td></tr>'}).join('')+'</table></div>':empty('No transactions found','Stock In and Stock Out entries will be listed here.');
+  }
+  function addForm(){
+    var x=SK.edit?sitem(SK.edit):null,nn=SK.items.reduce(function(m,y){return Math.max(m,y.item_no)},0)+1;
+    $('skwork').innerHTML='<form id="kForm" class="formcard" novalidate><div class="grid g3"><div class="field"><label for="kc">Item code (automatic)</label><input id="kc" readonly value="'+icode(x?x.item_no:nn)+'"></div>'+fld('kn','Item name','text',1)+'<div class="field"><label for="kg">Category *</label><select id="kg">'+so(CATS,x&&x.category,'Select category')+'</select></div>'+fld('kqty','Quantity'+(x?' (change with Stock In / Out)':''),'number',1)+'<div class="field"><label for="ku">Unit *</label><select id="ku">'+so(UNITS,x&&x.unit,'Select unit')+'</select></div>'+fld('kd','Purchase date','date',1)+fld('kp','Purchase price (optional)','number',0,'Rs.')+fld('ks','Supplier / Source','text',1)+'<div class="field"><label for="kk">Condition *</label><select id="kk">'+so(CONDS,x&&x.cond,'Select condition')+'</select></div>'+fld('kr','Remarks','text',0)+'</div><button class="btn btn-dark" type="submit" id="kBtn">'+(x?'Update item':'Save stock item')+'</button> '+(x?'<button class="btn btn-line" type="button" id="kCancel">Cancel edit</button>':'')+'<div class="msg" id="kMsg" role="status"></div></form>';
+    $('kqty').min='0';$('kqty').step='any';$('kp').min='0';$('kp').step='any';
+    if(x){setv({kn:x.name,kqty:x.qty,kd:x.buy_date,kp:x.price,ks:x.supplier,kr:x.remarks});$('kqty').disabled=true}
+  }
+  async function saveItem(){
+    var v=function(i){return $(i).value.trim()},x=SK.edit?sitem(SK.edit):null,qty=Number(v('kqty'));
+    if(!v('kn')||!v('kg')||!v('ku')||!v('kd')||!v('ks')||!v('kk')||(!x&&(v('kqty')===''||isNaN(qty)||qty<0))){show('kMsg','Please fill in all required fields. Quantity cannot be negative.');return}
+    if(v('kp')!==''&&Number(v('kp'))<0){show('kMsg','Price cannot be negative.');return}
+    var o={name:v('kn'),category:v('kg'),unit:v('ku'),buy_date:v('kd'),price:v('kp')===''?null:Number(v('kp')),supplier:v('ks'),cond:v('kk'),remarks:v('kr')||null};
+    $('kBtn').disabled=true;var r;
+    if(x){r=await sb.from('stock_items').update(o).eq('id',x.id);if(r.error){$('kBtn').disabled=false;show('kMsg','Could not save. Please try again.');return}SK.edit=null;await loadStock();SK.tab='reg';drawStock();toast('Item updated');return}
+    var id=null;
+    for(var t=0;t<3;t++){
+      var n=SK.items.reduce(function(m,y){return Math.max(m,y.item_no)},0)+1;
+      r=await sb.from('stock_items').insert(Object.assign({school:me.school.id,item_no:n,qty:0},o)).select('id').single();
+      if(!r.error){id=r.data.id;break}if(r.error.code!=='23505')break;await loadStock();
+    }
+    if(!id){$('kBtn').disabled=false;show('kMsg','Could not save. Please try again.');return}
+    if(qty>0){var m=await sb.rpc('stock_move',{p_item:id,p_kind:'in',p_qty:qty,p_date:o.buy_date,p_party:o.supplier,p_purpose:'Opening stock',p_remarks:o.remarks});if(m.error){await sb.from('stock_items').delete().eq('id',id);$('kBtn').disabled=false;show('kMsg','Could not save the quantity. Please try again.');return}}
+    await loadStock();SK.tab='reg';drawStock();toast('Stock item saved');
+  }
+  function moveForm(kind){
+    var i=kind==='in';
+    if(!SK.items.length){$('skwork').innerHTML=empty('No stock items yet','Add a stock item first, then use Stock '+(i?'In':'Out')+'.');return}
+    $('skwork').innerHTML='<form id="mForm" class="formcard" novalidate><div class="grid g3"><div class="field"><label for="mi">Select item *</label><select id="mi"><option value="">Choose item</option>'+SK.items.map(function(x){return '<option value="'+x.id+'">'+icode(x.item_no)+' – '+esc(x.name)+'</option>'}).join('')+'</select><small id="mAv" style="color:var(--muted)"></small></div>'+fld('mq',i?'Quantity received':'Quantity issued','number',1)+fld('md',i?'Date':'Issue date','date',1)+(i?fld('mp','Source / Supplier','text',1):'<div class="field"><label for="mp">Issued to *</label><select id="mp">'+so(ISS)+'</select></div>'+fld('mu','Purpose','text',1))+fld('mr','Remarks','text',0)+'</div><button class="btn btn-dark" type="submit">'+(i?'Save Stock In':'Save Stock Out')+'</button><div class="msg" id="mMsg" role="status"></div></form>';
+    $('mq').min='0';$('mq').step='any';$('md').value=today();
+  }
+  async function saveMove(){
+    var kind=SK.tab,i=kind==='in',v=function(k){return $(k).value.trim()},it=sitem(v('mi')),q=Number(v('mq'));
+    if(!it||!(q>0)||!v('md')||!v('mp')||(!i&&!v('mu'))){show('mMsg','Please choose an item and fill in all required fields. Quantity must be more than zero.');return}
+    if(!i&&q>Number(it.qty)){show('mMsg','Not enough stock. Only '+fq(it.qty)+' '+it.unit+' available.');return}
+    var r=await sb.rpc('stock_move',{p_item:it.id,p_kind:kind,p_qty:q,p_date:v('md'),p_party:v('mp'),p_purpose:i?null:v('mu'),p_remarks:v('mr')||null});
+    if(r.error){show('mMsg',/not enough/i.test(r.error.message)?'Not enough stock for this transaction.':'Could not save. Please try again.');await loadStock();skStats();return}
+    await loadStock();skStats();moveForm(kind);toast(i?'Stock added':'Stock issued');
+  }
+  function viewItem(id){
+    var x=sitem(id);if(!x)return;var h=SK.moves.filter(function(m){return m.item===x.id});
+    $('kview').innerHTML='<div class="formcard" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><h3>'+icode(x.item_no)+' · '+esc(x.name)+'</h3><button class="btn btn-line" type="button" id="kClose" style="padding:6px 16px">Close</button></div><div class="grid g4">'+icard('Category',x.category)+icard('Available',fq(x.qty)+' '+x.unit)+icard('Condition',x.cond)+icard('Purchase date',dmy(x.buy_date))+icard('Purchase price',x.price==null?'':'Rs. '+Number(x.price).toLocaleString())+icard('Supplier / Source',x.supplier)+icard('Remarks',x.remarks)+'</div><h3 style="margin:18px 0 8px">Item history</h3>'+(h.length?'<div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>Type</th><th>Quantity</th><th>Source / Issued to</th><th>Purpose</th></tr>'+h.map(function(m){return '<tr><td>'+dmy(m.move_date)+'</td><td>'+(m.kind==='in'?'Stock In':'Stock Out')+'</td><td>'+fq(m.qty)+'</td><td>'+esc(m.party)+'</td><td>'+esc(m.purpose)+'</td></tr>'}).join('')+'</table></div>':'<p style="color:var(--muted)">No transactions yet.</p>')+'</div>';
+    $('kview').scrollIntoView({behavior:'smooth'});
+  }
+  async function delItem(id){
+    var x=sitem(id);if(!x||!confirm('Delete "'+x.name+'" and all its stock history?'))return;
+    var r=await sb.from('stock_items').delete().eq('id',x.id);if(r.error){toast('Could not delete');return}
+    await loadStock();skStats();drawReg();toast('Item deleted');
+  }
+  function regTitle(){var f=SK.f;return (f.st==='low'?'Low Stock Report':f.st==='out'?'Out of Stock Report':f.st==='dmg'?'Damaged Items Report':'Stock Register')+(f.cat?' – '+f.cat:'')}
+  function regData(){var a=sfilt();return {t:regTitle(),h:['Code','Item name','Category','Available','Unit','Condition','Purchase date'],r:a.map(function(x){return [icode(x.item_no),x.name,x.category,fq(x.qty),x.unit,x.cond,dmy(x.buy_date)]}),s:'Items: '+a.length+' · Total available quantity: '+fq(a.reduce(function(s,x){return s+Number(x.qty)},0))}}
+  function histData(){var a=hfilt(),h=SK.h,p=(h.from||h.to)?' · Period: '+(dmy(h.from)||'start')+' to '+(dmy(h.to)||'today'):'';return {t:'Stock History'+(h.type?(h.type==='in'?' – Stock In':' – Stock Out'):''),h:['Date','Code','Item','Type','Quantity','Source / Issued to','Purpose','Remarks'],r:mvRows(a),s:'Transactions: '+a.length+p}}
+  function tHTML(d){
+    return '<div style="padding:10mm;font-family:Arial,sans-serif"><h2 style="margin:0">'+S()+'</h2><h3 style="margin:4px 0">'+esc(d.t)+'</h3><p>'+esc(d.s)+' · Printed on '+new Date().toLocaleDateString('en-GB')+'</p><table style="width:100%;border-collapse:collapse;font-size:11px"><tr>'+d.h.map(function(h){return '<th style="border:1px solid #000;padding:4px 6px;background:#e8f6ef;text-align:left">'+h+'</th>'}).join('')+'</tr>'+d.r.map(function(r){return '<tr>'+r.map(function(t){return '<td style="border:1px solid #000;padding:4px 6px">'+esc(t)+'</td>'}).join('')+'</tr>'}).join('')+'</table><p style="margin-top:40px;text-align:right">Headmaster / Principal signature: ______________________</p></div>';
+  }
+  function tOut(d,how){
+    var nm=d.t.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+    if(how==='print')popup(tHTML(d),d.t,'@page{size:A4 landscape;margin:0}');
+    else if(how==='csv')dl(nm+'.csv','\ufeff'+[d.h].concat(d.r).map(function(r){return r.map(function(t){return '"'+String(t==null?'':t).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n'),'text/csv;charset=utf-8');
+    else{if(!window.html2pdf){alert('PDF tool could not load. Use Print and choose Save as PDF.');return}html2pdf().set({margin:0,filename:nm+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from(tHTML(d),'string').save()}
+  }
+  pd.addEventListener('click',function(e){
+    var t=e.target,x,id=t.id;
+    if(x=t.closest('[data-sk]')){SK.tab=x.dataset.sk;SK.edit=null;SK.view=null;drawStock()}
+    else if(x=t.closest('[data-kview]'))viewItem(x.dataset.kview);
+    else if(x=t.closest('[data-kedit]')){SK.edit=sitem(x.dataset.kedit).id;SK.tab='add';drawStock();$('kForm').scrollIntoView({behavior:'smooth'})}
+    else if(x=t.closest('[data-kdel]'))delItem(x.dataset.kdel);
+    else if(id==='kCancel'){SK.edit=null;SK.tab='reg';drawStock()}
+    else if(id==='kClose')$('kview').innerHTML='';
+    else if(id==='kClear'){SK.f={q:'',cat:'',st:''};drawStock()}
+    else if(id==='hClear'){SK.h={q:'',type:'',from:'',to:''};drawStock()}
+    else if(id==='kPrint')tOut(regData(),'print');else if(id==='kPdf')tOut(regData(),'pdf');else if(id==='kCsv')tOut(regData(),'csv');
+    else if(id==='hPrint')tOut(histData(),'print');else if(id==='hPdf')tOut(histData(),'pdf');else if(id==='hCsv')tOut(histData(),'csv');
+  });
+  pd.addEventListener('input',function(e){if(e.target.id==='fq'){SK.f.q=e.target.value;drawReg()}else if(e.target.id==='hq'){SK.h.q=e.target.value;drawHist()}});
+  pd.addEventListener('change',function(e){
+    var i=e.target.id,v=e.target.value;
+    if(i==='fcat'){SK.f.cat=v;drawReg()}else if(i==='fst'){SK.f.st=v;drawReg()}
+    else if(i==='ht'){SK.h.type=v;drawHist()}else if(i==='hf'){SK.h.from=v;drawHist()}else if(i==='hto'){SK.h.to=v;drawHist()}
+    else if(i==='mi'){var it=sitem(v);$('mAv').textContent=it?'Available now: '+fq(it.qty)+' '+it.unit:''}
+  });
+  pd.addEventListener('submit',function(e){var f=e.target.id;if(f==='kForm'){e.preventDefault();saveItem()}else if(f==='mForm'){e.preventDefault();saveMove()}});
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
     if(r.error){l.textContent='Could not load records. Please try again.';return}
