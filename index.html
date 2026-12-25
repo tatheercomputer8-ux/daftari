@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3d2e'/%3E%3Cpath d='M10 8h7a7 7 0 010 16h-7z' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --green-900:#06281d; --green-800:#0b3d2e; --green-700:#0f5139; --emerald:#10b981; --emerald-d:#059669;
@@ -192,6 +192,24 @@ footer p{margin-top:14px;font-size:.98rem}
 .hidden{display:none!important}
 .del{background:none;border:1px solid #e5b4b4;color:#a33;border-radius:8px;padding:4px 12px;cursor:pointer}
 @media(max-width:780px){.app{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto}.side .who{display:none}.side button{white-space:nowrap}.appmain{padding:22px 4%}}
+.edit{border-color:var(--emerald);color:var(--green-800)}
+.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+.tb button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;font-weight:600;color:var(--green-800);font-size:.9rem}
+.tb button:hover{background:var(--mint)}.tb button.pri{background:var(--green-800);color:#fff;border-color:var(--green-800)}
+.tb select,.tb input{width:auto;padding:6px 8px;border-radius:7px;border:1px solid var(--line);font-size:.9rem}
+.tb input[type=color]{padding:0;width:34px;height:32px;cursor:pointer}.tb .tbt{min-width:200px;flex:1}.tl{font-size:.9rem;display:flex;align-items:center;gap:4px;margin:0}
+.pagewrap{overflow:auto;background:#dfe9e3;padding:18px;border-radius:10px;max-height:75vh}
+.page{background:#fff;width:210mm;min-height:297mm;margin:0 auto;box-shadow:0 4px 18px rgba(0,0,0,.18);box-sizing:border-box;outline:none;line-height:1.15;font-family:Arial,sans-serif;font-size:12pt;color:#000}
+.page table{border-collapse:collapse}.page td{border:1px solid #444;padding:4px}
+.sheetwrap{overflow:auto;max-height:68vh;background:#fff;border:1px solid var(--line);border-radius:10px}
+.sheet{border-collapse:collapse}.sheet th{background:var(--mint);color:var(--green-800);font-size:.8rem;padding:4px 8px;position:sticky;top:0;min-width:34px;border:1px solid var(--line)}
+.sheet td{padding:0;min-width:96px}.sheet td.sel{outline:2px solid var(--emerald);outline-offset:-2px}
+.sheet input{border:0;border-radius:0;padding:5px 7px;background:transparent;width:100%;min-width:90px;box-shadow:none}.sheet input:focus{box-shadow:none;background:#f0fbf5}
+.hintline{font-size:.88rem;color:var(--muted);margin:4px 0 8px;max-width:none}
+.sihero{background:var(--green-800);color:#fff;border-radius:14px;padding:26px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sihero h2{color:#fff}.sihero p{color:#a9dcc3;margin-top:4px}
+.icard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}.icard small{display:block;color:var(--muted);margin-bottom:4px}.icard strong{color:var(--green-900);font-size:1.05rem;word-break:break-word}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green-800);color:#fff;padding:12px 22px;border-radius:10px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 /* responsive */
 @media(max-width:960px){
   .hero .wrap,.split,.contact-grid{grid-template-columns:1fr;gap:40px}
@@ -472,6 +490,7 @@ footer p{margin-top:14px;font-size:.98rem}
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
@@ -511,7 +530,7 @@ footer p{margin-top:14px;font-size:.98rem}
     var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
     if(view<0){t.textContent='Welcome, '+sc.name;
       b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
-    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}
+    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}
     b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
     loadRecs();
   }
@@ -539,6 +558,217 @@ footer p{margin-top:14px;font-size:.98rem}
     var r=await sb.from('students').insert({school:me.school.id,name:v('sn'),father_name:v('sf'),class:v('sc'),section:v('ss')||null,reg_no:v('sr'),dob:v('sd'),admission_date:v('sa')||null,phone:v('sp')||null,address:v('sad')||null});
     if(r.error){show('stuMsg',r.error.code==='23505'?'This Reg no already exists in your school.':'Could not save the student. Please try again.');return}
     e.target.reset();show('stuMsg','Student saved.');loadStudents();
+  });
+function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
+  function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+  function empty(h,p){return '<div class="empty"><h3>'+h+'</h3><p>'+p+'</p></div>'}
+  var SQLMSG='Could not load. Please run school-modules.sql in Supabase first.';
+
+  /* ===== STAFF ===== */
+  var SF=[['tn','Teacher name','text',1],['td','Designation / BPS scale','text',1,'e.g. SST, BPS-16'],['tq','Education / Qualification','text',1,'e.g. M.A, B.Ed'],['tc','Assigned class','text',1,'e.g. 9th'],['tp','Phone number','tel',1,'03XX-XXXXXXX'],['tcn','CNIC number','text',1,'XXXXX-XXXXXXX-X']],stf=[],stfId=null;
+  function renderStaff(){
+    stfId=null;
+    $('dbody').innerHTML='<form id="stfForm" class="formcard" style="margin-bottom:22px" novalidate><div class="grid g3">'+SF.map(function(f){return fld(f[0],f[1],f[2],f[3],f[4])}).join('')+'</div><button class="btn btn-dark" type="submit" id="stfBtn">Save staff</button> <button class="btn btn-line hidden" type="button" id="stfCancel">Cancel edit</button><div class="msg" id="stfMsg" role="status"></div></form><div class="field"><input id="sfq" type="search" placeholder="Search by name, designation or class"></div><div id="sflist">Loading…</div>';
+    loadStaff();
+  }
+  async function loadStaff(){
+    var r=await sb.from('staff').select('*').order('created_at',{ascending:false}),l=$('sflist');if(!l)return;
+    if(r.error){l.textContent=SQLMSG;return}stf=r.data;drawStaff();
+  }
+  function drawStaff(){
+    var l=$('sflist');if(!l)return;var q=($('sfq')?$('sfq').value:'').toLowerCase();
+    var a=stf.filter(function(x){return (x.name+' '+x.designation+' '+x.assigned_class).toLowerCase().indexOf(q)>=0});
+    l.innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Staff: '+a.length+'</p><div class="tblwrap"><table class="tbl"><tr><th>Teacher</th><th>Designation / BPS</th><th>Qualification</th><th>Class</th><th>Phone</th><th>CNIC</th><th></th></tr>'+a.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.designation)+'</td><td>'+esc(x.qualification)+'</td><td>'+esc(x.assigned_class)+'</td><td>'+esc(x.phone)+'</td><td>'+esc(x.cnic)+'</td><td><button class="del edit" data-fedit="'+x.id+'">Edit</button> <button class="del" data-fdel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':empty('No staff found','Fill in the form above to add your first teacher.');
+  }
+  function stfReset(){stfId=null;$('stfForm').reset();$('stfBtn').textContent='Save staff';$('stfCancel').classList.add('hidden')}
+  async function saveStaff(){
+    var v=function(i){return $(i).value.trim()};
+    if(SF.some(function(f){return !v(f[0])})){show('stfMsg','Please fill in all fields.');return}
+    var o={name:v('tn'),designation:v('td'),qualification:v('tq'),assigned_class:v('tc'),phone:v('tp'),cnic:v('tcn')};
+    var r=stfId?await sb.from('staff').update(o).eq('id',stfId):await sb.from('staff').insert(Object.assign({school:me.school.id},o));
+    if(r.error){show('stfMsg','Could not save. Please try again.');return}
+    stfReset();show('stfMsg','Staff saved.');loadStaff();
+  }
+
+  /* ===== SCHOOL INFORMATION ===== */
+  var sinfo=null;
+  async function renderSchoolInfo(){
+    $('dbody').textContent='Loading…';
+    var r=await sb.from('school_info').select('*').eq('school',me.school.id).maybeSingle();
+    if(r.error){$('dbody').textContent=SQLMSG;return}
+    sinfo=r.data;sinfo?showSinfo():showSiForm();
+  }
+  function icard(l,v){return '<div class="icard"><small>'+l+'</small><strong>'+esc(v||'—')+'</strong></div>'}
+  function showSinfo(){var s=sinfo;
+    $('dbody').innerHTML='<div class="sihero"><div><h2>'+esc(s.name)+'</h2><p>EMIS Code: '+esc(s.emis)+'</p></div><button class="btn btn-primary" id="siEdit">Edit school information</button></div><div class="grid g3">'+icard('School level',s.level)+icard('District',s.district)+icard('Tehsil',s.tehsil)+icard('Headmaster / Principal',s.head)+icard('Contact number',s.phone)+icard('Address',s.address)+'</div>';
+  }
+  function showSiForm(){
+    $('dbody').innerHTML='<form id="siForm" class="formcard" novalidate><div class="grid g3">'+fld('sin','School name','text',1)+fld('sie','School EMIS code','text',1)+'<div class="field"><label for="sil">School level *</label><select id="sil"><option value="">Select level</option><option>Primary</option><option>Elementary</option><option>High</option><option>Higher Secondary</option></select></div>'+fld('sid','District','text',1)+fld('sit','Tehsil','text',1)+fld('sih','Headmaster / Principal name','text',1)+fld('sip','School contact number','tel',1)+fld('sia','School address','text',1)+'</div><button class="btn btn-dark" type="submit">Save school information</button> '+(sinfo?'<button class="btn btn-line" type="button" id="siCancel">Cancel</button>':'')+'<div class="msg" id="siMsg" role="status"></div></form>';
+    if(sinfo)setv({sin:sinfo.name,sie:sinfo.emis,sil:sinfo.level,sid:sinfo.district,sit:sinfo.tehsil,sih:sinfo.head,sip:sinfo.phone,sia:sinfo.address});
+  }
+  async function saveSinfo(){
+    var v=function(i){return $(i).value.trim()},ids=['sin','sie','sil','sid','sit','sih','sip','sia'];
+    if(ids.some(function(i){return !v(i)})){show('siMsg','Please fill in all fields.');return}
+    var o={school:me.school.id,name:v('sin'),emis:v('sie'),level:v('sil'),district:v('sid'),tehsil:v('sit'),head:v('sih'),phone:v('sip'),address:v('sia')};
+    var r=await sb.from('school_info').upsert(o,{onConflict:'school'});
+    if(r.error){show('siMsg','Could not save. Please run school-modules.sql in Supabase first.');return}
+    sinfo=o;showSinfo();toast('School information saved');
+  }
+
+  /* ===== DOCUMENTS & LETTERS ===== */
+  var dtab='doc',cur={d:null,s:null},pend=null,dc=null,stTitle='',rng=null,sg=[],an={r:0,c:0},en={r:0,c:0};
+  function renderDocs(){
+    $('dbody').innerHTML='<div class="tabs" id="dtabs"><button data-dt="doc">Document Editor</button><button data-dt="sheet">Spreadsheet Editor</button><button data-dt="tpl">Templates</button><button data-dt="saved">Saved files</button></div><div id="dwork"></div>';
+    showDT(dtab);
+  }
+  function opts(a){return a.map(function(x){return '<option>'+x+'</option>'}).join('')}
+  function B(l,k,v,c){return '<button type="button" '+k+'="'+v+'"'+(c?' class="'+c+'"':'')+'>'+l+'</button>'}
+  function docUI(){
+    return '<div class="tb"><input id="dtitle" class="tbt" placeholder="Document title">'+B('New','data-act','dnew')+B('Save','data-act','dsave','pri')+B('Print','data-act','dprint')+B('Download PDF','data-act','dpdf')+'</div>'+
+    '<div class="tb"><select id="dfont" title="Font"><option>Arial</option><option>Times New Roman</option><option>Calibri</option><option>Noto Nastaliq Urdu</option></select><select id="dsize" title="Size">'+opts([10,12,14,16,18,20,24])+'</select>'+B('<b>B</b>','data-cmd','bold')+B('<i>I</i>','data-cmd','italic')+B('<u>U</u>','data-cmd','underline')+'<input type="color" id="dcol" value="#000000" title="Text colour">'+B('Left','data-cmd','justifyLeft')+B('Center','data-cmd','justifyCenter')+B('Right','data-cmd','justifyRight')+B('Justify','data-cmd','justifyFull')+B('Bullets','data-cmd','insertUnorderedList')+B('Numbers','data-cmd','insertOrderedList')+B('Indent','data-cmd','indent')+B('Outdent','data-cmd','outdent')+'</div>'+
+    '<div class="tb"><select id="dlh" title="Line spacing"><option value="1.15">Spacing 1.15</option><option value="1">Spacing 1.0</option><option value="1.5">Spacing 1.5</option><option value="2">Spacing 2.0</option></select><select id="dmar" title="Page margins"><option value="25.4">Margins: Normal</option><option value="12.7">Margins: Narrow</option><option value="38">Margins: Wide</option></select>'+B('Insert table','data-act','dtable')+B('English / اردو direction','data-act','drtl')+'</div>'+
+    '<div class="pagewrap"><div id="dpage" class="page" contenteditable="true" style="padding:25.4mm"></div></div>';
+  }
+  function restoreSel(){var s=getSelection();if(rng){s.removeAllRanges();s.addRange(rng)}}
+  document.addEventListener('selectionchange',function(){var p=$('dpage'),s=getSelection();if(p&&s.rangeCount&&p.contains(s.anchorNode))rng=s.getRangeAt(0).cloneRange()});
+  function ex(c,v){var p=$('dpage');p.focus();restoreSel();document.execCommand(c,false,v==null?null:v)}
+  function pageSize(pt){$('dpage').querySelectorAll('font[size="7"]').forEach(function(f){var s=document.createElement('span');s.style.fontSize=pt+'pt';s.innerHTML=f.innerHTML;f.replaceWith(s)})}
+  function popup(inner,title,css){var w=window.open('','_blank');if(!w){alert('Please allow pop-ups to print.');return}w.document.write('<!doctype html><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:0}body{margin:0;font-family:Arial,sans-serif}table{border-collapse:collapse}'+css+'</style>'+inner);w.document.close();setTimeout(function(){w.focus();w.print()},500)}
+  async function saveFile(kind,title,content){
+    if(!title.trim()){alert('Please type a title first.');return}
+    var k=kind==='doc'?'d':'s',o={title:title.trim(),kind:kind,content:content},r;
+    if(cur[k])r=await sb.from('documents').update(Object.assign({updated_at:new Date().toISOString()},o)).eq('id',cur[k]);
+    else{r=await sb.from('documents').insert(Object.assign({school:me.school.id},o)).select('id').single();if(!r.error)cur[k]=r.data.id}
+    toast(r.error?'Could not save. Run school-modules.sql in Supabase first.':'Saved');
+  }
+  /* spreadsheet */
+  function mk(){return {v:'',b:0,i:0,bg:'',bd:0,fs:13,rs:1,cs:1,h:0}}
+  function newSheet(h){
+    var R=25,C=Math.max(8,h?h.length:8);sg=[];
+    for(var r=0;r<R;r++){var row=[];for(var c=0;c<C;c++){var x=mk();if(h&&c<h.length)x.bd=1;if(h&&r===0&&c<h.length){x.v=h[c];x.b=1;x.bg='#e8f6ef'}row.push(x)}sg.push(row)}
+    an={r:0,c:0};en={r:0,c:0};
+  }
+  function L(c){return String.fromCharCode(65+c)}
+  function raw(r,c){return sg[r]&&sg[r][c]?sg[r][c].v:''}
+  function num(x){var n=parseFloat(x);return isNaN(n)?null:n}
+  function val(r,c,d){var v=raw(r,c);return (typeof v==='string'&&v.charAt(0)==='=')?fe(v,d+1):v}
+  function cellsOf(a,d){
+    var m=a.trim().toUpperCase().match(/^([A-Z])(\d+)(?::([A-Z])(\d+))?$/),o=[];
+    if(!m){var n=num(a);return n==null?[]:[n]}
+    var c1=m[1].charCodeAt(0)-65,r1=+m[2]-1,c2=m[3]?m[3].charCodeAt(0)-65:c1,r2=m[4]?+m[4]-1:r1;
+    for(var r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(var c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)o.push(val(r,c,d));
+    return o;
+  }
+  function fe(f,d){
+    if(d>20)return '#LOOP';var m=f.trim().match(/^=(SUM|AVERAGE|COUNT)\((.*)\)$/i);if(!m)return '#ERR';
+    var all=[];m[2].split(',').forEach(function(a){all=all.concat(cellsOf(a,d))});
+    var ns=all.map(num).filter(function(n){return n!=null}),k=m[1].toUpperCase();
+    if(k==='COUNT')return ns.length;
+    var s=ns.reduce(function(a,b){return a+b},0);return Math.round((k==='SUM'?s:(ns.length?s/ns.length:0))*100)/100;
+  }
+  function disp(r,c){var v=raw(r,c);return (typeof v==='string'&&v.charAt(0)==='=')?String(fe(v,0)):v}
+  function nr(){return {r1:Math.min(an.r,en.r),r2:Math.max(an.r,en.r),c1:Math.min(an.c,en.c),c2:Math.max(an.c,en.c)}}
+  function cst(x){return 'background:'+(x.bg||'#fff')+';font-weight:'+(x.b?700:400)+';font-style:'+(x.i?'italic':'normal')+';font-size:'+x.fs+'px;border:1px solid '+(x.bd?'#000':'#d5e0da')}
+  function sheetUI(){
+    return '<div class="tb"><input id="stitle" class="tbt" placeholder="Spreadsheet title">'+B('New','data-act','snew')+B('Save','data-act','ssave','pri')+B('Download CSV','data-act','scsv')+B('Print','data-act','sprint')+'</div><div class="tb">'+B('<b>B</b>','data-act','sb')+B('<i>I</i>','data-act','si')+'<select id="sfs" title="Font size">'+opts([11,13,15,18,22])+'</select><label class="tl">Fill <input type="color" id="sbg" value="#e8f6ef"></label>'+B('Borders','data-act','sbd')+B('Merge cells','data-act','smerge')+B('Unmerge','data-act','sunmerge')+B('+ Row','data-act','sar')+B('− Row','data-act','sdr')+B('+ Column','data-act','sac')+B('− Column','data-act','sdc')+'</div><p class="hintline">Type =SUM(B2:B10), =AVERAGE(B2:B10) or =COUNT(B2:B10) in a cell. Hold Shift and click to select many cells.</p><div class="sheetwrap" id="sheetbox"></div>';
+  }
+  function drawSheet(){
+    var h='<table class="sheet"><tr><th></th>'+sg[0].map(function(_,c){return '<th>'+L(c)+'</th>'}).join('')+'</tr>';
+    sg.forEach(function(row,r){h+='<tr><th>'+(r+1)+'</th>';row.forEach(function(x,c){if(x.h)return;h+='<td rowspan="'+x.rs+'" colspan="'+x.cs+'" style="'+cst(x)+'"><input data-r="'+r+'" data-c="'+c+'" value="'+esc(disp(r,c))+'" style="font-weight:inherit;font-style:inherit;font-size:inherit"></td>'});h+='</tr>'});
+    $('sheetbox').innerHTML=h+'</table>';hl();
+  }
+  function refreshSheet(){document.querySelectorAll('.sheet input').forEach(function(i){if(i!==document.activeElement)i.value=disp(+i.dataset.r,+i.dataset.c)})}
+  function hl(){var n=nr();document.querySelectorAll('.sheet input').forEach(function(i){var r=+i.dataset.r,c=+i.dataset.c;i.parentNode.classList.toggle('sel',r>=n.r1&&r<=n.r2&&c>=n.c1&&c<=n.c2)})}
+  function each(f){var n=nr();for(var r=n.r1;r<=n.r2;r++)for(var c=n.c1;c<=n.c2;c++)f(sg[r][c])}
+  function clrMerge(){sg.forEach(function(r){r.forEach(function(x){x.rs=1;x.cs=1;x.h=0})})}
+  function sheetTable(){return '<table>'+sg.map(function(row,r){return '<tr>'+row.map(function(x,c){return x.h?'':'<td rowspan="'+x.rs+'" colspan="'+x.cs+'" style="'+cst(x)+';padding:4px 8px;min-width:60px;height:22px">'+esc(disp(r,c))+'</td>'}).join('')+'</tr>'}).join('')+'</table>'}
+  function csv(){return '\ufeff'+sg.map(function(row,r){return row.map(function(x,c){return '"'+String(x.h?'':disp(r,c)).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n')}
+  function sact(a){
+    var n=nr(),w=sg[0].length;
+    if(a==='sb'){var v=!sg[n.r1][n.c1].b;each(function(x){x.b=v?1:0})}
+    else if(a==='si'){var v2=!sg[n.r1][n.c1].i;each(function(x){x.i=v2?1:0})}
+    else if(a==='sbd'){var v3=!sg[n.r1][n.c1].bd;each(function(x){x.bd=v3?1:0})}
+    else if(a==='smerge'){if(n.r1===n.r2&&n.c1===n.c2)return;each(function(x){x.h=1;x.v=''});var t=sg[n.r1][n.c1];t.h=0;t.rs=n.r2-n.r1+1;t.cs=n.c2-n.c1+1}
+    else if(a==='sunmerge')clrMerge();
+    else if(a==='sar'){clrMerge();var nrw=[];for(var c=0;c<w;c++)nrw.push(mk());sg.splice(n.r2+1,0,nrw)}
+    else if(a==='sdr'){if(sg.length-(n.r2-n.r1+1)<1)return;clrMerge();sg.splice(n.r1,n.r2-n.r1+1)}
+    else if(a==='sac'){if(w>=26){alert('Maximum 26 columns.');return}clrMerge();sg.forEach(function(row){row.splice(n.c2+1,0,mk())})}
+    else if(a==='sdc'){if(w-(n.c2-n.c1+1)<1)return;clrMerge();sg.forEach(function(row){row.splice(n.c1,n.c2-n.c1+1)});an.c=en.c=Math.min(an.c,sg[0].length-1)}
+    an.r=Math.min(an.r,sg.length-1);en.r=Math.min(en.r,sg.length-1);drawSheet();
+  }
+  /* templates */
+  function tpls(){
+    var s=S(),ln='<p>______________________________________________________________</p>',hd='<p style="text-align:center;font-size:16pt"><b>'+s+'</b></p>';
+    return [
+    {n:'Official Letter',k:'doc',h:hd+'<p>No. __________ <span style="float:right">Dated: ____/____/______</span></p><p>To,<br>The ______________________<br>______________________</p><p><b>Subject: ______________________________</b></p><p>Respected Sir / Madam,</p>'+ln+ln+'<p>Yours faithfully,</p><p><br>Headmaster<br>'+s+'</p>'},
+    {n:'Leave Application',k:'doc',h:'<p>Dated: ____/____/______</p><p>To,<br>The Headmaster,<br>'+s+'</p><p><b>Subject: Application for leave</b></p><p>Respectfully, I request leave for ____ days from ____/____/______ to ____/____/______ due to ______________________.</p><p>Kindly grant me leave for the above period. I shall be thankful.</p><p>Yours obediently,</p><p>Name: ____________________<br>Designation: ____________________</p>'},
+    {n:'Joining Report',k:'doc',h:hd+'<p style="text-align:center"><b><u>JOINING REPORT</u></b></p><p>Dated: ____/____/______</p><p>To,<br>The District Education Officer,<br>District ____________________</p><p>Sir, I, ____________________ (Designation: ____________, BPS-____), report for duty at '+s+' on ____/____/______ (forenoon / afternoon) after ______________________.</p><p>Yours faithfully,</p><p>Name: ____________________<br>Signature: ____________________</p>'},
+    {n:'Experience Certificate',k:'doc',h:hd+'<p style="text-align:center"><b><u>EXPERIENCE CERTIFICATE</u></b></p><p>Dated: ____/____/______</p><p>It is certified that Mr. / Ms. ____________________, S/o / D/o ____________________, worked as ____________________ in this school from ____/____/______ to ____/____/______.</p><p>His / Her conduct and performance remained ____________________ during this period. We wish him / her success in future.</p><p><br>Headmaster<br>'+s+'</p>'},
+    {n:'School Notification',k:'doc',h:hd+'<p style="text-align:center"><b><u>NOTIFICATION</u></b></p><p>No. __________ <span style="float:right">Dated: ____/____/______</span></p><p>It is hereby notified for information of all concerned that ____________________________________________.</p>'+ln+'<p><br>Headmaster<br>'+s+'</p><p>Copy to: 1. ____________________ 2. ____________________</p>'},
+    {n:'Monthly School Report',k:'doc',h:hd+'<p style="text-align:center"><b>Monthly Report for ____________ 20____</b></p><table border="1" cellpadding="6" style="width:100%"><tr><td>Total enrolment</td><td></td></tr><tr><td>Average student attendance</td><td></td></tr><tr><td>Total teaching staff</td><td></td></tr><tr><td>Average staff attendance</td><td></td></tr><tr><td>Working days</td><td></td></tr><tr><td>Remarks</td><td><br><br></td></tr></table><p><br>Headmaster<br>'+s+'</p>'},
+    {n:'Staff List',k:'sheet',g:['S.No','Teacher Name','Designation / BPS','Qualification','Assigned Class','Phone','CNIC']},
+    {n:'Student List',k:'sheet',g:['S.No','Reg No','Student Name','Father Name','Class','Date of Birth','Phone']},
+    {n:'Attendance Sheet',k:'sheet',g:['S.No','Student Name','Mon','Tue','Wed','Thu','Fri','Sat','Total Present']},
+    {n:'Stock Register',k:'sheet',g:['S.No','Item','Date Received','Quantity','Issued','Balance','Remarks']}];
+  }
+  function S(){return esc(me.school.name)}
+  async function savedList(){
+    var w=$('dwork');w.textContent='Loading…';
+    var r=await sb.from('documents').select('id,title,kind,updated_at').order('updated_at',{ascending:false});
+    if(r.error){w.textContent=SQLMSG;return}
+    w.innerHTML=r.data.length?'<div class="tblwrap"><table class="tbl"><tr><th>Title</th><th>Type</th><th>Last saved</th><th></th></tr>'+r.data.map(function(x){return '<tr><td>'+esc(x.title)+'</td><td>'+(x.kind==='doc'?'Document':'Spreadsheet')+'</td><td>'+new Date(x.updated_at).toLocaleDateString()+'</td><td><button class="del edit" data-open="'+x.id+'">Open</button> <button class="del" data-ddel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':empty('No saved files','Documents and spreadsheets you save will appear here.');
+  }
+  function showDT(t){
+    if($('dpage'))dc={h:$('dpage').innerHTML,t:$('dtitle').value};
+    if($('stitle'))stTitle=$('stitle').value;
+    dtab=t;document.querySelectorAll('[data-dt]').forEach(function(b){b.classList.toggle('on',b.dataset.dt===t)});var w=$('dwork');
+    if(t==='doc'){w.innerHTML=docUI();var p=pend&&pend.k==='doc'?pend:null;if(p){$('dpage').innerHTML=p.h;$('dtitle').value=p.t||''}else if(dc){$('dpage').innerHTML=dc.h;$('dtitle').value=dc.t}else $('dpage').innerHTML='<p><br></p>';pend=null}
+    else if(t==='sheet'){if(pend&&pend.k==='sheet'){sg=pend.g;stTitle=pend.t||''}else if(!sg.length)newSheet(null);w.innerHTML=sheetUI();$('stitle').value=stTitle;drawSheet();pend=null}
+    else if(t==='tpl'){w.innerHTML='<div class="grid g3">'+tpls().map(function(x,i){return '<button class="card dcard" data-tpl="'+i+'"><h3>'+x.n+'</h3><p>'+(x.k==='doc'?'Document':'Spreadsheet')+' template. Open it, edit, then print or download.</p></button>'}).join('')+'</div>'}
+    else savedList();
+  }
+  var pd=$('page-dashboard');
+  pd.addEventListener('mousedown',function(e){
+    if(e.target.closest('.tb button'))e.preventDefault();
+    var i=e.target.closest('.sheet input');if(i&&e.shiftKey){e.preventDefault();en={r:+i.dataset.r,c:+i.dataset.c};hl()}
+  });
+  pd.addEventListener('focusin',function(e){var i=e.target;if(i.matches&&i.matches('.sheet input')){var r=+i.dataset.r,c=+i.dataset.c;if(!(event&&event.shiftKey)){an={r:r,c:c};en={r:r,c:c}}i.value=raw(r,c);hl()}});
+  pd.addEventListener('focusout',function(e){var i=e.target;if(i.matches&&i.matches('.sheet input')){sg[+i.dataset.r][+i.dataset.c].v=i.value;i.value=disp(+i.dataset.r,+i.dataset.c);refreshSheet()}});
+  pd.addEventListener('keydown',function(e){var i=e.target;if(e.key==='Enter'&&i.matches&&i.matches('.sheet input')){var n=document.querySelector('.sheet input[data-r="'+(+i.dataset.r+1)+'"][data-c="'+i.dataset.c+'"]');if(n)n.focus()}});
+  pd.addEventListener('input',function(e){if(e.target.id==='sfq')drawStaff()});
+  pd.addEventListener('change',function(e){
+    var id=e.target.id,v=e.target.value;
+    if(id==='dfont')ex('fontName',v);else if(id==='dsize'){ex('fontSize',7);pageSize(v)}else if(id==='dcol')ex('foreColor',v);
+    else if(id==='dlh')$('dpage').style.lineHeight=v;else if(id==='dmar')$('dpage').style.padding=v+'mm';
+    else if(id==='sbg'){each(function(x){x.bg=v});drawSheet()}else if(id==='sfs'){each(function(x){x.fs=+v});drawSheet()}
+  });
+  pd.addEventListener('submit',function(e){var f=e.target.id;if(f==='stfForm'){e.preventDefault();saveStaff()}else if(f==='siForm'){e.preventDefault();saveSinfo()}});
+  pd.addEventListener('click',async function(e){
+    var t=e.target,x;
+    if(x=t.closest('[data-fedit]')){var s=stf.filter(function(y){return String(y.id)===x.dataset.fedit})[0];setv({tn:s.name,td:s.designation,tq:s.qualification,tc:s.assigned_class,tp:s.phone,tcn:s.cnic});stfId=s.id;$('stfBtn').textContent='Update staff';$('stfCancel').classList.remove('hidden');$('stfForm').scrollIntoView({behavior:'smooth'})}
+    else if(x=t.closest('[data-fdel]')){if(confirm('Delete this teacher?')){await sb.from('staff').delete().eq('id',x.dataset.fdel);loadStaff()}}
+    else if(t.id==='stfCancel')stfReset();
+    else if(t.id==='siEdit')showSiForm();
+    else if(t.id==='siCancel')showSinfo();
+    else if(x=t.closest('[data-dt]'))showDT(x.dataset.dt);
+    else if(x=t.closest('[data-cmd]'))ex(x.dataset.cmd);
+    else if(x=t.closest('[data-tpl]')){var p=tpls()[+x.dataset.tpl];if(p.k==='doc'){cur.d=null;pend={k:'doc',h:p.h,t:p.n};showDT('doc')}else{cur.s=null;newSheet(p.g);pend={k:'sheet',g:sg,t:p.n};showDT('sheet')}}
+    else if(x=t.closest('[data-open]')){var r=await sb.from('documents').select('*').eq('id',x.dataset.open).single();if(r.error)return;var d=r.data;if(d.kind==='doc'){cur.d=d.id;pend={k:'doc',h:d.content,t:d.title};showDT('doc')}else{cur.s=d.id;try{pend={k:'sheet',g:JSON.parse(d.content),t:d.title}}catch(er){return}showDT('sheet')}}
+    else if(x=t.closest('[data-ddel]')){if(confirm('Delete this file?')){await sb.from('documents').delete().eq('id',x.dataset.ddel);savedList()}}
+    else if(x=t.closest('[data-act]')){
+      var a=x.dataset.act;
+      if(a==='dnew'){if(confirm('Start a new blank document?')){cur.d=null;$('dpage').innerHTML='<p><br></p>';$('dtitle').value=''}}
+      else if(a==='dsave')saveFile('doc',$('dtitle').value,$('dpage').innerHTML);
+      else if(a==='dprint')popup('<div class="page" style="'+$('dpage').getAttribute('style')+';width:210mm;min-height:297mm;box-sizing:border-box">'+$('dpage').innerHTML+'</div>',$('dtitle').value||'Document','td,th{border:1px solid #000;padding:4px}');
+      else if(a==='dpdf'){if(!window.html2pdf){alert('PDF tool could not load. Use Print and choose Save as PDF.');return}html2pdf().set({margin:0,filename:($('dtitle').value||'document')+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4'}}).from($('dpage')).save()}
+      else if(a==='dtable'){var rr=+prompt('Number of rows?','3'),cc=+prompt('Number of columns?','3');if(rr>0&&cc>0){var h='<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">';for(var i=0;i<rr;i++){h+='<tr>';for(var j=0;j<cc;j++)h+='<td>&nbsp;</td>';h+='</tr>'}ex('insertHTML',h+'</table><p><br></p>')}}
+      else if(a==='drtl'){var pg=$('dpage');pg.dir=pg.dir==='rtl'?'ltr':'rtl'}
+      else if(a==='snew'){if(confirm('Start a new blank spreadsheet?')){cur.s=null;newSheet(null);$('stitle').value='';drawSheet()}}
+      else if(a==='ssave')saveFile('sheet',$('stitle').value,JSON.stringify(sg));
+      else if(a==='scsv'){var u=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download=($('stitle').value||'spreadsheet')+'.csv';l.click();URL.revokeObjectURL(u)}
+      else if(a==='sprint')popup(sheetTable(),$('stitle').value||'Spreadsheet','body{padding:12mm}');
+      else sact(a);
+    }
   });
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
