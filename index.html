@@ -412,7 +412,7 @@ footer p{margin-top:14px;font-size:.98rem}
           <div class="field"><label for="lp">Password</label><div class="pw"><input id="lp" type="password" placeholder="1234" autocomplete="current-password"><button type="button" id="togglePw">Show</button></div></div>
           <button class="btn btn-dark btn-block" type="submit">Log in</button>
           <div class="msg" id="loginMsg" role="status"></div>
-          <p class="hint">Example only: School ID 322015512, username GHSSahuwala, password 1234. Every school registers its own account.</p>
+          <p class="hint">Example format: School ID 322015512, username GHSSahuwala. Every school registers its own account first.</p>
         </form>
         <form id="adminForm" class="hidden" novalidate>
           <div class="field"><label for="ae">Admin email</label><input id="ae" type="email" placeholder="admin@example.com" autocomplete="username"></div>
@@ -435,7 +435,7 @@ footer p{margin-top:14px;font-size:.98rem}
       <div class="field"><label for="ri">School ID</label><input id="ri" type="text" inputmode="numeric" placeholder="Your school ID"></div>
       <div class="field"><label for="rc">Clerk name</label><input id="rc" type="text" placeholder="Your name"></div>
       <div class="field"><label for="ru">Username</label><input id="ru" type="text" placeholder="Choose a username"></div>
-      <div class="field"><label for="rp">Password</label><input id="rp" type="password" placeholder="At least 4 characters"></div>
+      <div class="field"><label for="rp">Password</label><input id="rp" type="password" placeholder="At least 6 characters"></div>
       <button class="btn btn-dark btn-block" type="submit">Register school</button>
       <div class="msg" id="regMsg" role="status"></div>
     </form></div>
@@ -472,6 +472,7 @@ footer p{margin-top:14px;font-size:.98rem}
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
   var ic=function(p){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
@@ -489,82 +490,113 @@ footer p{margin-top:14px;font-size:.98rem}
   document.getElementById('homeFeatures').innerHTML=features.slice(0,4).map(function(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}).join('');
   document.getElementById('yr').textContent=new Date().getFullYear();
 
-  var DEMO={id:'322015512',name:'GHS Sahuwala',user:'GHSSahuwala',pass:'1234',clerk:'School Clerk'};
-  var ADMIN={email:'tatheercomputer8@gmail.com',pass:'admin123'};
-  function ld(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return []}}
-  function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-  function sess(){try{return JSON.parse(sessionStorage.getItem('dsess'))}catch(e){return null}}
-  function setSess(v){try{v?sessionStorage.setItem('dsess',JSON.stringify(v)):sessionStorage.removeItem('dsess')}catch(e){}}
-  function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function school(id){return id===DEMO.id?DEMO:ld('dschools').filter(function(x){return x.id===id})[0]}
-  var view=-1;
-  function renderDash(){
-    var s=sess(),sc=school(s.id);if(!sc){setSess(null);location.hash='#login';return}
-    document.getElementById('dside').innerHTML='<div class="who">'+esc(sc.name)+'</div><button data-v="-1" class="'+(view<0?'on':'')+'">Dashboard</button>'+features.map(function(f,i){return '<button data-v="'+i+'" class="'+(view===i?'on':'')+'">'+f.t+'</button>'}).join('');
-    var t=document.getElementById('dtitle'),b=document.getElementById('dbody');
-    document.getElementById('dsub').textContent='School ID '+sc.id+' · '+(sc.clerk||'Clerk');
+  var SB_URL='PASTE_YOUR_SUPABASE_URL',SB_KEY='PASTE_YOUR_SUPABASE_ANON_KEY',MAIL='@daftari-schools.com';
+  var sb=null;if(/^https:/.test(SB_URL)&&SB_KEY.indexOf('PASTE')<0&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY);
+  var NOSB='The online database is not connected yet. Add the Supabase URL and key at the top of the script in index.html.';
+  var me=null,view=-1;
+  function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function show(id,t){var m=document.getElementById(id);m.textContent=t;m.classList.add('show')}
+  function $(i){return document.getElementById(i)}
+  async function loadMe(){
+    me=null;if(!sb)return;
+    var r=await sb.auth.getSession(),u=r.data.session&&r.data.session.user;if(!u)return;
+    var a=await sb.from('admins').select('email').eq('email',u.email).maybeSingle();
+    if(a.data){me={role:'admin',user:u};return}
+    var q=await sb.from('schools').select('*').eq('id',u.id).maybeSingle();
+    if(q.data)me={role:'school',user:u,school:q.data};
+  }
+  async function renderDash(){
+    var sc=me.school;
+    $('dside').innerHTML='<div class="who">'+esc(sc.name)+'</div><button data-v="-1" class="'+(view<0?'on':'')+'">Dashboard</button>'+features.map(function(f,i){return '<button data-v="'+i+'" class="'+(view===i?'on':'')+'">'+f.t+'</button>'}).join('');
+    var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
     if(view<0){t.textContent='Welcome, '+sc.name;
-      b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';
-    }else{var f=features[view];t.textContent=f.t;
-      b.innerHTML='<div class="empty"><h3>No records yet</h3><p>'+f.d+' Records you add here will appear in this list.</p></div>';}
+      b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
+    var f=features[view];t.textContent=f.t;
+    b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
+    loadRecs();
   }
-  document.getElementById('page-dashboard').addEventListener('click',function(e){var el=e.target.closest('[data-v]');if(el){view=+el.dataset.v;renderDash();window.scrollTo(0,0)}});
-  function renderAdmin(){
-    var sc=ld('dschools'),ms=ld('dmsgs'),h='<div class="grid g3" style="margin-bottom:28px"><div class="card"><h3>'+sc.length+'</h3><p>Registered schools</p></div><div class="card"><h3>'+ms.length+'</h3><p>Contact messages</p></div></div><h3>Registered schools</h3>';
-    h+=sc.length?'<div class="tblwrap"><table class="tbl"><tr><th>School ID</th><th>School name</th><th>Clerk</th><th>Username</th><th>Registered</th><th></th></tr>'+sc.map(function(x){return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.clerk)+'</td><td>'+esc(x.user)+'</td><td>'+esc(x.d)+'</td><td><button class="del" data-del="'+esc(x.id)+'">Remove</button></td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><h3>No schools yet</h3><p>Schools appear here after they register.</p></div>';
+  async function loadRecs(){
+    var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
+    if(r.error){l.textContent='Could not load records. Please try again.';return}
+    l.innerHTML=r.data.length?'<div class="tblwrap"><table class="tbl"><tr><th>Title</th><th>Details</th><th>Date</th><th></th></tr>'+r.data.map(function(x){return '<tr><td>'+esc(x.title)+'</td><td style="white-space:normal;min-width:200px">'+esc(x.notes)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><button class="del" data-rdel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':'<div class="empty"><h3>No records yet</h3><p>Add your first entry using the form above.</p></div>';
+  }
+  $('page-dashboard').addEventListener('click',async function(e){
+    var el=e.target.closest('[data-v]');if(el){view=+el.dataset.v;renderDash();window.scrollTo(0,0);return}
+    var d=e.target.closest('[data-rdel]');if(d&&confirm('Delete this entry?')){await sb.from('records').delete().eq('id',d.dataset.rdel);loadRecs()}
+  });
+  $('page-dashboard').addEventListener('submit',async function(e){
+    if(e.target.id!=='recForm')return;e.preventDefault();var t=$('rt').value.trim();if(!t)return;
+    var r=await sb.from('records').insert({school:me.school.id,module:features[view].t,title:t,notes:$('rn').value.trim()});
+    if(r.error){alert('Could not save. Please try again.');return}e.target.reset();loadRecs();
+  });
+  async function renderAdmin(){
+    var a=$('abody');a.textContent='Loading…';
+    var sc=(await sb.from('schools').select('*').order('created_at',{ascending:false})).data||[],ms=(await sb.from('messages').select('*').order('created_at',{ascending:false})).data||[];
+    var h='<div class="grid g3" style="margin-bottom:28px"><div class="card"><h3>'+sc.length+'</h3><p>Registered schools</p></div><div class="card"><h3>'+ms.length+'</h3><p>Contact messages</p></div></div><h3>Registered schools</h3>';
+    h+=sc.length?'<div class="tblwrap"><table class="tbl"><tr><th>School ID</th><th>School name</th><th>Clerk</th><th>Username</th><th>Registered</th><th></th></tr>'+sc.map(function(x){return '<tr><td>'+esc(x.school_id)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.clerk)+'</td><td>'+esc(x.username)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><button class="del" data-del="'+x.id+'">Remove</button></td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><h3>No schools yet</h3><p>Schools appear here after they register.</p></div>';
     h+='<h3 style="margin-top:32px">Contact messages</h3>';
-    h+=ms.length?'<div class="tblwrap"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>'+ms.map(function(x){return '<tr><td>'+esc(x.n)+'</td><td>'+esc(x.e)+'</td><td style="white-space:normal;min-width:240px">'+esc(x.m)+'</td><td>'+esc(x.d)+'</td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><p>No messages yet.</p></div>';
-    document.getElementById('abody').innerHTML=h;
+    h+=ms.length?'<div class="tblwrap"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>'+ms.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.email)+'</td><td style="white-space:normal;min-width:240px">'+esc(x.message)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><p>No messages yet.</p></div>';
+    a.innerHTML=h;
   }
-  document.getElementById('abody').addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(d&&confirm('Remove this school?')){sv('dschools',ld('dschools').filter(function(x){return x.id!==d.dataset.del}));renderAdmin()}});
-  document.addEventListener('click',function(e){if(e.target.closest('[data-logout]')){setSess(null);view=-1;location.hash='#login'}});
-  document.querySelectorAll('[data-tab]').forEach(function(t){t.addEventListener('click',function(){var a=t.dataset.tab==='admin';document.getElementById('loginForm').classList.toggle('hidden',a);document.getElementById('adminForm').classList.toggle('hidden',!a);document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===t)})})});
-  document.getElementById('regForm').addEventListener('submit',function(e){
-    e.preventDefault();var v=function(i){return document.getElementById(i).value.trim()};
-    var o={name:v('rs'),id:v('ri'),clerk:v('rc'),user:v('ru'),pass:document.getElementById('rp').value,d:new Date().toLocaleDateString()};
-    if(!o.name||!o.id||!o.clerk||!o.user||o.pass.length<4){show('regMsg','Please fill in every field. The password needs at least 4 characters.');return}
-    var all=ld('dschools');if(o.id===DEMO.id||all.some(function(x){return x.id===o.id})){show('regMsg','This School ID is already registered.');return}
-    all.push(o);sv('dschools',all);this.reset();setSess({role:'school',id:o.id});view=-1;location.hash='#dashboard';
-  });
-  document.getElementById('adminForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    if(document.getElementById('ae').value.trim().toLowerCase()===ADMIN.email&&document.getElementById('ap').value===ADMIN.pass){setSess({role:'admin'});location.hash='#admin'}
-    else show('adminMsg','Email or password is incorrect.');
-  });
-  // simple hash router (all pages live in this one file)
+  $('abody').addEventListener('click',async function(e){var d=e.target.closest('[data-del]');if(d&&confirm('Remove this school and all its records?')){await sb.from('schools').delete().eq('id',d.dataset.del);renderAdmin()}});
+  document.addEventListener('click',async function(e){if(e.target.closest('[data-logout]')){if(sb)await sb.auth.signOut();me=null;view=-1;location.hash='#login'}});
+  document.querySelectorAll('[data-tab]').forEach(function(t){t.addEventListener('click',function(){var a=t.dataset.tab==='admin';$('loginForm').classList.toggle('hidden',a);$('adminForm').classList.toggle('hidden',!a);document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('on',x===t)})})});
+
   var pages=['home','about','features','contact','login','register','dashboard','admin'];
-  var footer=document.getElementById('footer'),menu=document.getElementById('menu'),burger=document.getElementById('burger');
-  function route(){
-    var h=(location.hash||'#home').slice(1);
-    if(pages.indexOf(h)<0)h='home';var se=sess();if(h==='dashboard'&&(!se||se.role!=='school'))h='login';if(h==='admin'&&(!se||se.role!=='admin'))h='login';
-    pages.forEach(function(p){document.getElementById('page-'+p).classList.toggle('show',p===h)});
+  var footer=$('footer'),menu=$('menu'),burger=$('burger');
+  async function route(){
+    var h=(location.hash||'#home').slice(1);if(pages.indexOf(h)<0)h='home';
+    if(h==='dashboard'||h==='admin'){await loadMe();if(h==='dashboard'&&(!me||me.role!=='school'))h='login';if(h==='admin'&&(!me||me.role!=='admin'))h='login'}
+    pages.forEach(function(x){$('page-'+x).classList.toggle('show',x===h)});
     document.querySelectorAll('[data-link]').forEach(function(a){a.classList.toggle('active',a.dataset.link===h)});
-    footer.style.display=(h==='login'||h==='dashboard'||h==='admin')?'none':'block';if(h==='dashboard')renderDash();if(h==='admin')renderAdmin();
+    footer.style.display=(h==='login'||h==='dashboard'||h==='admin')?'none':'block';
     menu.classList.remove('open');burger.setAttribute('aria-expanded','false');
     document.title=(h==='home'?'DAFTARI – Your Complete School Office in One Place':h.charAt(0).toUpperCase()+h.slice(1)+' – DAFTARI');
+    if(h==='dashboard')renderDash();if(h==='admin')renderAdmin();
     window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',route);route();
-
   burger.addEventListener('click',function(){var o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
 
-  function show(id,text){var m=document.getElementById(id);m.textContent=text;m.classList.add('show')}
-  document.getElementById('contactForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    var n=document.getElementById('cn').value.trim(),em=document.getElementById('ce').value.trim(),m=document.getElementById('cm').value.trim();
+  $('contactForm').addEventListener('submit',async function(e){
+    e.preventDefault();var n=$('cn').value.trim(),em=$('ce').value.trim(),m=$('cm').value.trim();
     if(!n||!/^\S+@\S+\.\S+$/.test(em)||!m){show('contactMsg','Please enter your name, a valid email address and a message.');return}
-    var ms=ld('dmsgs');ms.push({n:n,e:em,m:m,d:new Date().toLocaleDateString()});sv('dmsgs',ms);this.reset();show('contactMsg','Thank you. Your message has been received.');
+    if(!sb){show('contactMsg',NOSB);return}
+    var r=await sb.from('messages').insert({name:n,email:em,message:m});
+    if(r.error){show('contactMsg','Could not send your message. Please try again.');return}
+    this.reset();show('contactMsg','Thank you. Your message has been received.');
   });
-  document.getElementById('loginForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    var id=document.getElementById('lid').value.trim(),u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value,sc=school(id);
+  $('regForm').addEventListener('submit',async function(e){
+    e.preventDefault();var v=function(i){return $(i).value.trim()},pw=$('rp').value,id=v('ri');
+    if(!v('rs')||!id||!v('rc')||!v('ru')||pw.length<6){show('regMsg','Please fill in every field. The password needs at least 6 characters.');return}
+    if(!/^\d+$/.test(id)){show('regMsg','School ID should contain numbers only.');return}
+    if(!sb){show('regMsg',NOSB);return}
+    var r=await sb.auth.signUp({email:id+MAIL,password:pw});
+    if(r.error){show('regMsg',/regist|exist/i.test(r.error.message)?'This School ID is already registered.':'Could not register: '+r.error.message);return}
+    if(!r.data.session){var si=await sb.auth.signInWithPassword({email:id+MAIL,password:pw});if(si.error){show('regMsg','Registration needs email confirmation turned off in Supabase (see setup file).');return}r.data.user=si.data.user}
+    var q=await sb.from('schools').insert({id:r.data.user.id,school_id:id,name:v('rs'),clerk:v('rc'),username:v('ru')});
+    if(q.error){await sb.auth.signOut();show('regMsg','Could not save the school. Please try again.');return}
+    this.reset();view=-1;location.hash='#dashboard';
+  });
+  $('loginForm').addEventListener('submit',async function(e){
+    e.preventDefault();var id=$('lid').value.trim(),u=$('lu').value.trim(),p=$('lp').value;
     if(!id||!u||!p){show('loginMsg','Please fill in School ID, username and password.');return}
-    if(!sc||sc.user!==u||sc.pass!==p){show('loginMsg','School ID, username or password is incorrect.');return}
-    setSess({role:'school',id:id});view=-1;location.hash='#dashboard';
+    if(!sb){show('loginMsg',NOSB);return}
+    var r=await sb.auth.signInWithPassword({email:id+MAIL,password:p}),bad='School ID, username or password is incorrect.';
+    if(r.error){show('loginMsg',bad);return}
+    var q=await sb.from('schools').select('username').eq('id',r.data.user.id).maybeSingle();
+    if(!q.data||q.data.username.toLowerCase()!==u.toLowerCase()){await sb.auth.signOut();show('loginMsg',bad);return}
+    view=-1;location.hash='#dashboard';
   });
-  var pw=document.getElementById('lp'),tg=document.getElementById('togglePw');
+  $('adminForm').addEventListener('submit',async function(e){
+    e.preventDefault();if(!sb){show('adminMsg',NOSB);return}
+    var r=await sb.auth.signInWithPassword({email:$('ae').value.trim(),password:$('ap').value});
+    if(!r.error){await loadMe();if(me&&me.role==='admin'){location.hash='#admin';return}await sb.auth.signOut()}
+    show('adminMsg','Email or password is incorrect.');
+  });
+  var pw=$('lp'),tg=$('togglePw');
   tg.addEventListener('click',function(){var s=pw.type==='password';pw.type=s?'text':'password';tg.textContent=s?'Hide':'Show'});
-})();
+  })();
 </script>
 </body>
 </html>
