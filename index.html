@@ -199,8 +199,8 @@ footer p{margin-top:14px;font-size:.98rem}
 .tb select,.tb input{width:auto;padding:6px 8px;border-radius:7px;border:1px solid var(--line);font-size:.9rem}
 .tb input[type=color]{padding:0;width:34px;height:32px;cursor:pointer}.tb .tbt{min-width:200px;flex:1}.tl{font-size:.9rem;display:flex;align-items:center;gap:4px;margin:0}
 .pagewrap{overflow:auto;background:#dfe9e3;padding:18px;border-radius:10px;max-height:75vh}
-.page{background:#fff;width:210mm;min-height:297mm;margin:0 auto;box-shadow:0 4px 18px rgba(0,0,0,.18);box-sizing:border-box;outline:none;line-height:1.15;font-family:Arial,sans-serif;font-size:12pt;color:#000}
-.page table{border-collapse:collapse}.page td{border:1px solid #444;padding:4px}
+.paper{background:#fff;width:100%;max-width:210mm;min-height:297mm;margin:0 auto;box-shadow:0 4px 18px rgba(0,0,0,.18);box-sizing:border-box;outline:none;line-height:1.15;font-family:Arial,sans-serif;font-size:12pt;color:#000}
+.paper table{border-collapse:collapse}.paper td{border:1px solid #444;padding:4px}
 .sheetwrap{overflow:auto;max-height:68vh;background:#fff;border:1px solid var(--line);border-radius:10px}
 .sheet{border-collapse:collapse}.sheet th{background:var(--mint);color:var(--green-800);font-size:.8rem;padding:4px 8px;position:sticky;top:0;min-width:34px;border:1px solid var(--line)}
 .sheet td{padding:0;min-width:96px}.sheet td.sel{outline:2px solid var(--emerald);outline-offset:-2px}
@@ -236,6 +236,24 @@ footer p{margin-top:14px;font-size:.98rem}
   .cta{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* layout polish */
+.appmain{overflow-x:hidden}
+.tabs{flex-wrap:wrap}.tabs button{min-width:max-content}
+.apptop h2{font-size:clamp(1.5rem,3vw,2.2rem)}
+@media(max-width:1100px){.app{grid-template-columns:210px 1fr}.appmain{padding:24px}}
+@media(max-width:780px){
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;padding:10px;gap:6px;-webkit-overflow-scrolling:touch}
+  .side button{white-space:nowrap;padding:9px 14px;background:rgba(255,255,255,.06)}
+  .appmain{padding:18px 4%}
+  .pagewrap{padding:8px}
+  .paper{min-height:60vh;padding:16px!important}
+  .tb .tbt{min-width:100%}
+  .tb{gap:5px}.tb button{padding:7px 9px;font-size:.85rem}
+  .sihero{padding:20px}
+}
+@media(max-width:600px){.tb button,.tabs button,.del{width:auto}.apptop .btn{width:auto}.tabs button{flex:1 1 45%}}
 </style>
 </head>
 <body>
@@ -627,7 +645,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     return '<div class="tb"><input id="dtitle" class="tbt" placeholder="Document title">'+B('New','data-act','dnew')+B('Save','data-act','dsave','pri')+B('Print','data-act','dprint')+B('Download PDF','data-act','dpdf')+'</div>'+
     '<div class="tb"><select id="dfont" title="Font"><option>Arial</option><option>Times New Roman</option><option>Calibri</option><option>Noto Nastaliq Urdu</option></select><select id="dsize" title="Size">'+opts([10,12,14,16,18,20,24])+'</select>'+B('<b>B</b>','data-cmd','bold')+B('<i>I</i>','data-cmd','italic')+B('<u>U</u>','data-cmd','underline')+'<input type="color" id="dcol" value="#000000" title="Text colour">'+B('Left','data-cmd','justifyLeft')+B('Center','data-cmd','justifyCenter')+B('Right','data-cmd','justifyRight')+B('Justify','data-cmd','justifyFull')+B('Bullets','data-cmd','insertUnorderedList')+B('Numbers','data-cmd','insertOrderedList')+B('Indent','data-cmd','indent')+B('Outdent','data-cmd','outdent')+'</div>'+
     '<div class="tb"><select id="dlh" title="Line spacing"><option value="1.15">Spacing 1.15</option><option value="1">Spacing 1.0</option><option value="1.5">Spacing 1.5</option><option value="2">Spacing 2.0</option></select><select id="dmar" title="Page margins"><option value="25.4">Margins: Normal</option><option value="12.7">Margins: Narrow</option><option value="38">Margins: Wide</option></select>'+B('Insert table','data-act','dtable')+B('English / اردو direction','data-act','drtl')+'</div>'+
-    '<div class="pagewrap"><div id="dpage" class="page" contenteditable="true" style="padding:25.4mm"></div></div>';
+    '<div class="pagewrap"><div id="dpage" class="paper" contenteditable="true" style="padding:25.4mm"></div></div>';
   }
   function restoreSel(){var s=getSelection();if(rng){s.removeAllRanges();s.addRange(rng)}}
   document.addEventListener('selectionchange',function(){var p=$('dpage'),s=getSelection();if(p&&s.rangeCount&&p.contains(s.anchorNode))rng=s.getRangeAt(0).cloneRange()});
@@ -759,7 +777,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
       var a=x.dataset.act;
       if(a==='dnew'){if(confirm('Start a new blank document?')){cur.d=null;$('dpage').innerHTML='<p><br></p>';$('dtitle').value=''}}
       else if(a==='dsave')saveFile('doc',$('dtitle').value,$('dpage').innerHTML);
-      else if(a==='dprint')popup('<div class="page" style="'+$('dpage').getAttribute('style')+';width:210mm;min-height:297mm;box-sizing:border-box">'+$('dpage').innerHTML+'</div>',$('dtitle').value||'Document','td,th{border:1px solid #000;padding:4px}');
+      else if(a==='dprint')popup('<div class="paper" style="'+$('dpage').getAttribute('style')+';width:210mm;min-height:297mm;box-sizing:border-box">'+$('dpage').innerHTML+'</div>',$('dtitle').value||'Document','td,th{border:1px solid #000;padding:4px}');
       else if(a==='dpdf'){if(!window.html2pdf){alert('PDF tool could not load. Use Print and choose Save as PDF.');return}html2pdf().set({margin:0,filename:($('dtitle').value||'document')+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4'}}).from($('dpage')).save()}
       else if(a==='dtable'){var rr=+prompt('Number of rows?','3'),cc=+prompt('Number of columns?','3');if(rr>0&&cc>0){var h='<table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">';for(var i=0;i<rr;i++){h+='<tr>';for(var j=0;j<cc;j++)h+='<td>&nbsp;</td>';h+='</tr>'}ex('insertHTML',h+'</table><p><br></p>')}}
       else if(a==='drtl'){var pg=$('dpage');pg.dir=pg.dir==='rtl'?'ltr':'rtl'}
