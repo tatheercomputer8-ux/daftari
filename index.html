@@ -492,7 +492,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
   var SB_URL='https://srysxpxkbldevgkzbaer.supabase.co',SB_KEY='sb_publishable_u1mXE4VUM0GV8uyO8MHqdA_wiI6Ym2i',MAIL='@daftari-schools.com';
   var sb=null;if(/^https:/.test(SB_URL)&&SB_KEY.indexOf('PASTE')<0&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY);
-  var NOSB='The online database is not connected yet. Add the Supabase URL and key at the top of the script in index.html.';
+  var NOSB=(SB_URL.indexOf('PASTE')>=0||SB_KEY.indexOf('PASTE')>=0)?'The Supabase URL and key are missing in this index.html file. Please use the latest file.':'The database library could not load. Check your internet connection, then refresh the page.';
   var me=null,view=-1;
   function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function show(id,t){var m=document.getElementById(id);m.textContent=t;m.classList.add('show')}
