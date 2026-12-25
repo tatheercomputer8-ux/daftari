@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAFTARI – Your Complete School Office in One Place</title>
+<meta name="description" content="DAFTARI is a School Office Management System being built for government high school clerks in Pakistan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3d2e'/%3E%3Cpath d='M10 8h7a7 7 0 010 16h-7z' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green-900:#06281d; --green-800:#0b3d2e; --green-700:#0f5139; --emerald:#10b981; --emerald-d:#059669;
+  --mint:#e8f6ef; --paper:#f6faf7; --white:#fff; --ink:#10231b; --muted:#566a60; --line:#dbe7e0;
+  --head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif; --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--ink);background:var(--white);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--head);line-height:1.15;color:var(--green-900);letter-spacing:-.01em}
+h1{font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:800}
+h2{font-size:clamp(1.7rem,3.5vw,2.4rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{max-width:62ch}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+:focus-visible{outline:3px solid var(--emerald);outline-offset:3px;border-radius:6px}
+svg{display:block}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+.section{padding:84px 0}
+.section.alt{background:var(--paper)}
+.lead{color:var(--muted);font-size:1.1rem;margin-top:14px}
+.head{margin-bottom:44px}
+.head.center{text-align:center}.head.center p{margin-inline:auto}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:10px;font-weight:600;border:2px solid transparent;cursor:pointer;transition:background .2s,transform .15s,border-color .2s;font-size:1rem}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--emerald);color:var(--green-900)}
+.btn-primary:hover{background:#34d399}
+.btn-dark{background:var(--green-800);color:#fff}
+.btn-dark:hover{background:var(--green-700)}
+.btn-ghost{border-color:rgba(255,255,255,.35);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.btn-line{border-color:var(--green-800);color:var(--green-800)}
+.btn-line:hover{background:var(--mint)}
+.btn-block{width:100%;justify-content:center}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:1.35rem;color:var(--green-800);letter-spacing:.02em}
+.logo-mark{width:34px;height:34px;border-radius:9px;background:var(--green-800);display:grid;place-items:center}
+.menu{display:flex;align-items:center;gap:6px;list-style:none}
+.menu a{display:block;padding:9px 14px;border-radius:8px;font-weight:500;color:var(--muted);transition:.2s}
+.menu a:hover{color:var(--green-800);background:var(--mint)}
+.menu a.active{color:var(--green-800);background:var(--mint);font-weight:600}
+.menu .btn{padding:9px 18px;color:#fff;margin-left:8px}
+.menu .btn.active,.menu .btn:hover{background:var(--green-700);color:#fff}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:8px;width:44px;height:44px;cursor:pointer;place-items:center}
+
+/* pages */
+.page{display:none}
+.page.show{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* hero */
+.hero{background:var(--green-900);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 39px,rgba(16,185,129,.09) 39px 40px);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:84px 0 92px}
+.hero h1{color:#fff}
+.hero .tag{font-family:var(--head);color:#6ee7b7;font-size:1.25rem;margin:18px 0 12px;font-weight:600}
+.hero p.sub{color:#c6dccf;font-size:1.12rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(16,185,129,.16);color:#6ee7b7;border:1px solid rgba(110,231,183,.3);padding:6px 14px;border-radius:99px;font-size:.92rem;font-weight:600;margin-bottom:22px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* dashboard preview */
+.dash{background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 30px 70px rgba(0,0,0,.4);overflow:hidden;display:grid;grid-template-columns:150px 1fr;font-size:.85rem}
+.dash-side{background:var(--green-800);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.dash-side b{font-family:var(--head);color:#fff;font-size:1rem;padding:0 8px 12px;letter-spacing:.04em}
+.dash-side span{color:#a9cdbb;padding:8px 10px;border-radius:8px;font-size:.82rem}
+.dash-side span.on{background:rgba(16,185,129,.25);color:#fff;font-weight:600}
+.dash-main{padding:18px;background:var(--paper)}
+.dash-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dash-top strong{font-family:var(--head);font-size:1.05rem;color:var(--green-900)}
+.pill{background:#fef3c7;color:#92400e;font-size:.72rem;padding:3px 10px;border-radius:99px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile small{color:var(--muted);display:block;font-size:.74rem}
+.tile i{display:block;height:10px;width:60%;background:var(--line);border-radius:5px;margin-top:8px}
+.rows{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:10px;padding:6px 12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.row:last-child{border:0}
+.row i{display:block;height:8px;width:90px;background:var(--line);border-radius:4px}
+.note{font-size:.76rem;color:#8da198;margin-top:10px;text-align:center}
+
+/* cards */
+.grid{display:grid;gap:22px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--emerald);box-shadow:0 10px 30px rgba(6,40,29,.08)}
+.icon{width:48px;height:48px;border-radius:12px;background:var(--mint);color:var(--green-700);display:grid;place-items:center;margin-bottom:18px}
+.card p{color:var(--muted);margin-top:8px;font-size:1rem}
+.soon{display:inline-block;margin-top:16px;font-size:.82rem;font-weight:600;color:#92400e;background:#fef3c7;padding:3px 11px;border-radius:99px}
+
+/* benefits */
+.benefit{display:flex;gap:16px;align-items:flex-start;padding:20px 0;border-bottom:1px solid var(--line)}
+.benefit:last-child{border:0}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;background:var(--emerald);color:#fff;display:grid;place-items:center;margin-top:2px}
+.benefit p{color:var(--muted);margin-top:2px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center}
+
+/* steps */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;position:relative}
+.step{counter-increment:s;padding-top:18px;border-top:3px solid var(--emerald)}
+.step::before{content:"Step " counter(s);font-family:var(--head);font-weight:700;color:var(--emerald-d);font-size:.95rem}
+.step h3{margin:6px 0}
+.step p{color:var(--muted);font-size:1rem}
+
+/* launch banner */
+.launch{background:var(--green-800);color:#fff;border-radius:20px;padding:56px 48px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.launch h2{color:#fff}
+.launch p{color:#c6dccf;margin-top:10px}
+
+/* page banner */
+.banner{background:var(--green-900);color:#fff;padding:64px 0}
+.banner h1{color:#fff;font-size:clamp(2rem,4.5vw,3rem)}
+.banner p{color:#c6dccf;margin-top:12px;font-size:1.1rem}
+
+/* forms */
+.formcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px;box-shadow:0 12px 40px rgba(6,40,29,.07)}
+label{display:block;font-weight:600;margin:0 0 6px;font-size:.95rem;color:var(--green-900)}
+.field{margin-bottom:18px}
+input,textarea,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 4px rgba(16,185,129,.18)}
+textarea{min-height:130px;resize:vertical}
+.msg{display:none;margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--mint);color:var(--green-800);font-weight:500}
+.msg.show{display:block}
+.pw{position:relative}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 10px;font-weight:600;font-size:.88rem}
+.contact-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
+.info{display:flex;gap:14px;margin-bottom:26px}
+.info .icon{margin:0;flex:none}
+.info p{color:var(--muted);font-size:1rem}
+.login-wrap{min-height:calc(100vh - 68px);display:grid;grid-template-columns:1fr 1fr}
+.login-side{background:var(--green-900);color:#fff;padding:64px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.login-side::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 39px,rgba(16,185,129,.09) 39px 40px)}
+.login-side>*{position:relative}
+.login-side h2{color:#fff;font-size:2.2rem;max-width:14ch}
+.login-side p{color:#c6dccf;margin-top:16px}
+.login-form{display:grid;place-items:center;padding:48px 24px;background:var(--paper)}
+.login-form .formcard{width:min(440px,100%)}
+.small{font-size:.9rem;color:var(--muted);margin-top:16px;text-align:center}
+
+/* footer */
+footer{background:var(--green-900);color:#a9cdbb;padding:64px 0 28px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px}
+footer .logo{color:#fff}
+footer .logo-mark{background:var(--green-700)}
+footer h3{color:#fff;font-size:1rem;margin-bottom:14px}
+footer ul{list-style:none}
+footer li{margin-bottom:9px}
+footer a:hover{color:#6ee7b7}
+footer p{margin-top:14px;font-size:.98rem}
+.copy{border-top:1px solid rgba(255,255,255,.12);margin-top:44px;padding-top:22px;font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* responsive */
+@media(max-width:960px){
+  .hero .wrap,.split,.contact-grid{grid-template-columns:1fr;gap:40px}
+  .g3,.g4{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .login-wrap{grid-template-columns:1fr}
+  .login-side{padding:44px 24px}
+  .login-side h2{max-width:none}
+}
+@media(max-width:780px){
+  .burger{display:grid}
+  .menu{position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;align-items:stretch;padding:14px 4%;border-bottom:1px solid var(--line);display:none;gap:2px}
+  .menu.open{display:flex}
+  .menu .btn{margin:8px 0 0;justify-content:center}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .section{padding:60px 0}
+  .g2,.g3,.g4,.steps,.fgrid{grid-template-columns:1fr}
+  .dash{grid-template-columns:1fr}.dash-side{display:none}
+  .launch{padding:36px 24px}
+  .formcard{padding:24px}
+  .btn{width:100%;justify-content:center}
+  .cta{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#home" class="logo" aria-label="DAFTARI home">
+      <span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"><path d="M7 5h5a7 7 0 010 14H7z"/></svg></span>DAFTARI
+    </a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b3d2e" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <ul class="menu" id="menu">
+      <li><a href="#home" data-link="home">Home</a></li>
+      <li><a href="#about" data-link="about">About Us</a></li>
+      <li><a href="#features" data-link="features">Features</a></li>
+      <li><a href="#contact" data-link="contact">Contact Us</a></li>
+      <li><a href="#login" data-link="login" class="btn btn-dark">Login</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<section class="page" id="page-home">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="badge"><span class="dot"></span>Launching soon for government high schools</span>
+        <h1>DAFTARI</h1>
+        <p class="tag">Your Complete School Office in One Place.</p>
+        <p class="sub">One simple online platform for everyday school office work, built to replace scattered Word files, Excel sheets and paper registers.</p>
+        <div class="cta">
+          <a href="#features" class="btn btn-primary">Explore planned features</a>
+          <a href="#contact" class="btn btn-ghost">Get launch updates</a>
+        </div>
+      </div>
+      <div aria-label="Preview of the planned DAFTARI dashboard">
+        <div class="dash">
+          <div class="dash-side">
+            <b>DAFTARI</b>
+            <span class="on">Dashboard</span><span>Students</span><span>Staff</span><span>Letters</span><span>Diary &amp; Dispatch</span><span>Stock</span><span>Reports</span>
+          </div>
+          <div class="dash-main">
+            <div class="dash-top"><strong>School Dashboard</strong><span class="pill">Design preview</span></div>
+            <div class="tiles">
+              <div class="tile"><small>Students</small><i></i></div>
+              <div class="tile"><small>Staff</small><i></i></div>
+              <div class="tile"><small>Pending letters</small><i></i></div>
+            </div>
+            <div class="rows">
+              <div class="row">Student record<i></i></div>
+              <div class="row">Dispatch entry<i></i></div>
+              <div class="row">Stock register<i></i></div>
+            </div>
+            <p class="note">Illustration only. No real data is shown.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="wrap">
+      <div class="head center"><h2>Planned modules for the school office</h2><p class="lead">Seven tools, designed around the daily work of a school clerk.</p></div>
+      <div class="grid g4" id="homeFeatures"></div>
+      <div style="text-align:center;margin-top:36px"><a href="#features" class="btn btn-line">See all planned features</a></div>
+    </div>
+  </div>
+
+  <div class="section alt">
+    <div class="wrap split">
+      <div>
+        <h2>Made to lighten a clerk’s workload</h2>
+        <p class="lead">Office staff handle records, letters, registers and reports every day. DAFTARI aims to keep all of it organised in one place.</p>
+      </div>
+      <div>
+        <div class="benefit"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><div><h3>Save time on routine work</h3><p>Less retyping of the same details in different files.</p></div></div>
+        <div class="benefit"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><div><h3>Find records quickly</h3><p>Look up information instead of searching through registers and folders.</p></div></div>
+        <div class="benefit"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><div><h3>Keep records tidy and consistent</h3><p>One place for the school’s office information.</p></div></div>
+        <div class="benefit"><span class="tick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><div><h3>Simple for every clerk</h3><p>Clear screens for Junior Clerks, LDC, UDC and Senior Clerks alike.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="wrap">
+      <div class="head center"><h2>How DAFTARI will work</h2><p class="lead">A simple routine, from the first login to the finished report.</p></div>
+      <div class="steps">
+        <div class="step"><h3>Sign in</h3><p>Use your School ID, username and password.</p></div>
+        <div class="step"><h3>Enter records</h3><p>Add student, staff, diary and stock details once.</p></div>
+        <div class="step"><h3>Prepare documents</h3><p>Create letters and registers from saved records.</p></div>
+        <div class="step"><h3>Review reports</h3><p>Check your school’s office work at a glance.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="launch">
+        <div><h2>DAFTARI is being prepared for launch</h2><p>The website and design come first. The working management features will follow in later phases.</p></div>
+        <a href="#contact" class="btn btn-primary">Ask about the launch</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="page" id="page-about">
+  <div class="banner"><div class="wrap"><h1>About DAFTARI</h1><p>A School Office Management System for government high schools in Pakistan.</p></div></div>
+  <div class="section">
+    <div class="wrap split">
+      <div>
+        <h2>What is DAFTARI?</h2>
+        <p class="lead">“Daftari” is the person who looks after the office records. We are building a software product that does the same job digitally, for the people who run the school office every day: School Clerks, Junior Clerks, LDC, UDC, Senior Clerks and other office staff.</p>
+        <p class="lead">Today, much of this work is spread across Word files, Excel sheets and paper registers. DAFTARI is being designed to bring it together on one simple platform.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Our mission</h3><p>To make everyday school office work simpler, faster and better organised for government school clerks.</p></div>
+        <div class="card"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 00-4 10.5V17h8v-3.5A6 6 0 0012 3zM9 21h6"/></svg></div><h3>Why we are building it</h3><p>Clerks carry a heavy daily workload with few purpose-built tools. We want to give them software made for their work.</p></div>
+        <div class="card"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><h3>How it helps clerks</h3><p>Less repeated typing, quicker searching, and ready-to-use letters and reports in one place.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="section alt">
+    <div class="wrap">
+      <div class="head center"><h2>Our principles</h2></div>
+      <div class="grid g3">
+        <div class="card"><h3>Simple first</h3><p>Clear screens that a new user can understand without long training.</p></div>
+        <div class="card"><h3>Honest about progress</h3><p>We show what is planned and what is working, and we keep the two separate.</p></div>
+        <div class="card"><h3>Built for Pakistan’s schools</h3><p>Designed around how government high school offices actually work.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="page" id="page-features">
+  <div class="banner"><div class="wrap"><h1>Planned features</h1><p>These modules are in the design stage. None of them are available yet.</p></div></div>
+  <div class="section">
+    <div class="wrap">
+      <div class="grid g3" id="allFeatures"></div>
+      <div class="launch" style="margin-top:56px">
+        <div><h2>Have a feature in mind?</h2><p>Tell us what would help your school office the most.</p></div>
+        <a href="#contact" class="btn btn-primary">Share your suggestion</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="page" id="page-contact">
+  <div class="banner"><div class="wrap"><h1>Contact us</h1><p>Questions, suggestions or interest in the launch? Send us a message.</p></div></div>
+  <div class="section">
+    <div class="wrap contact-grid">
+      <div class="formcard">
+        <form id="contactForm" novalidate>
+          <div class="field"><label for="cn">Full name</label><input id="cn" type="text" placeholder="Your name" required></div>
+          <div class="field"><label for="ce">Email</label><input id="ce" type="email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="cs">School name (optional)</label><input id="cs" type="text" placeholder="Government High School…"></div>
+          <div class="field"><label for="cm">Message</label><textarea id="cm" placeholder="How can we help?" required></textarea></div>
+          <button class="btn btn-dark btn-block" type="submit">Send message</button>
+          <div class="msg" id="contactMsg" role="status"></div>
+        </form>
+      </div>
+      <div>
+        <div class="info"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><h3>Email</h3><p>[ your-email@example.com ] – placeholder</p></div></div>
+        <div class="info"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><h3>Support hours</h3><p>[ Days and hours ] – placeholder</p></div></div>
+        <div class="info"><div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg></div><div><h3>Phone / WhatsApp</h3><p>[ Support number ] – placeholder</p></div></div>
+        <p class="small" style="text-align:left">This form is a design preview. Messages are not sent yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOGIN ============ -->
+<section class="page" id="page-login">
+  <div class="login-wrap">
+    <div class="login-side">
+      <h2>Welcome to DAFTARI</h2>
+      <p>Your Complete School Office in One Place. Sign-in will open when the platform launches.</p>
+    </div>
+    <div class="login-form">
+      <div class="formcard">
+        <h2 style="font-size:1.6rem;margin-bottom:6px">Log in</h2>
+        <p style="color:var(--muted);margin-bottom:24px">Enter your school account details.</p>
+        <form id="loginForm" novalidate>
+          <div class="field"><label for="lid">School ID</label><input id="lid" type="text" placeholder="e.g. 123456" autocomplete="off"></div>
+          <div class="field"><label for="lu">Username</label><input id="lu" type="text" placeholder="Your username" autocomplete="username"></div>
+          <div class="field"><label for="lp">Password</label><div class="pw"><input id="lp" type="password" placeholder="Your password" autocomplete="current-password"><button type="button" id="togglePw">Show</button></div></div>
+          <button class="btn btn-dark btn-block" type="submit">Log in</button>
+          <div class="msg" id="loginMsg" role="status"></div>
+        </form>
+        <p class="small">Interface preview only. Login is not active yet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="footer">
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a href="#home" class="logo"><span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"><path d="M7 5h5a7 7 0 010 14H7z"/></svg></span>DAFTARI</a>
+        <p>Your Complete School Office in One Place. A School Office Management System for government high schools in Pakistan, currently in development.</p>
+      </div>
+      <div><h3>Pages</h3><ul><li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#features">Features</a></li><li><a href="#contact">Contact Us</a></li><li><a href="#login">Login</a></li></ul></div>
+      <div><h3>For</h3><ul><li>School Clerks</li><li>Junior Clerks, LDC, UDC</li><li>Senior Clerks</li><li>School office staff</li></ul></div>
+    </div>
+    <div class="copy"><span>© <span id="yr"></span> DAFTARI. All rights reserved.</span><span>Website preview. Management features are coming soon.</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var ic=function(p){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
+  var features=[
+    {t:'Student Management',d:'Keep student admission and class records organised and easy to find.',i:ic('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 11a3 3 0 100-6M21.5 19c0-2.4-1.4-4.2-3.5-5"/>')},
+    {t:'Staff Management',d:'Maintain teacher and staff details, postings and service information.',i:ic('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>')},
+    {t:'School Dashboard',d:'A single overview of your school’s office work.',i:ic('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>')},
+    {t:'Documents & Letter Generator',d:'Prepare common office letters and certificates from saved records.',i:ic('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>')},
+    {t:'Diary & Dispatch Management',d:'Record incoming and outgoing letters in a digital diary and dispatch register.',i:ic('<path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM8 8h7M8 12h7"/>')},
+    {t:'School Stock Management',d:'Track school stock and office supplies in one list.',i:ic('<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>')},
+    {t:'Reports & Registers',d:'Generate the reports and registers the school office needs.',i:ic('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>')}
+  ];
+  function card(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p><span class="soon">Planned · Coming soon</span></article>'}
+  document.getElementById('allFeatures').innerHTML=features.map(card).join('');
+  document.getElementById('homeFeatures').innerHTML=features.slice(0,4).map(function(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}).join('');
+  document.getElementById('yr').textContent=new Date().getFullYear();
+
+  // simple hash router (all pages live in this one file)
+  var pages=['home','about','features','contact','login'];
+  var footer=document.getElementById('footer'),menu=document.getElementById('menu'),burger=document.getElementById('burger');
+  function route(){
+    var h=(location.hash||'#home').slice(1);
+    if(pages.indexOf(h)<0)h='home';
+    pages.forEach(function(p){document.getElementById('page-'+p).classList.toggle('show',p===h)});
+    document.querySelectorAll('[data-link]').forEach(function(a){a.classList.toggle('active',a.dataset.link===h)});
+    footer.style.display=h==='login'?'none':'block';
+    menu.classList.remove('open');burger.setAttribute('aria-expanded','false');
+    document.title=(h==='home'?'DAFTARI – Your Complete School Office in One Place':h.charAt(0).toUpperCase()+h.slice(1)+' – DAFTARI');
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);route();
+
+  burger.addEventListener('click',function(){var o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o)});
+
+  function show(id,text){var m=document.getElementById(id);m.textContent=text;m.classList.add('show')}
+  document.getElementById('contactForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=document.getElementById('cn').value.trim(),em=document.getElementById('ce').value.trim(),m=document.getElementById('cm').value.trim();
+    if(!n||!/^\S+@\S+\.\S+$/.test(em)||!m){show('contactMsg','Please enter your name, a valid email address and a message.');return}
+    show('contactMsg','Thank you. This form is a preview, so your message has not been sent yet.');
+  });
+  document.getElementById('loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!document.getElementById('lid').value.trim()||!document.getElementById('lu').value.trim()||!document.getElementById('lp').value){show('loginMsg','Please fill in School ID, username and password.');return}
+    show('loginMsg','Login is not active yet. DAFTARI is still being prepared for launch.');
+  });
+  var pw=document.getElementById('lp'),tg=document.getElementById('togglePw');
+  tg.addEventListener('click',function(){var s=pw.type==='password';pw.type=s?'text':'password';tg.textContent=s?'Hide':'Show'});
+})();
+</script>
+</body>
+</html>
