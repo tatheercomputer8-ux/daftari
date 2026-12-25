@@ -240,6 +240,14 @@ footer p{margin-top:14px;font-size:.98rem}
 .bdg{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:600}
 .bdg.ok{background:#d1fae5;color:#065f46}.bdg.warn{background:#fef3c7;color:#92400e}.bdg.bad{background:#fee2e2;color:#991b1b}.bdg.mut{background:#eef2ef;color:var(--muted)}
 .tb .tl input{width:auto}
+.rpaper{background:#fff;max-width:297mm;min-width:min(100%,760px);margin:0 auto;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.18);overflow-x:auto}
+@media print{
+  body *{visibility:hidden}
+  #rpPaper,#rpPaper *{visibility:visible}
+  #rpPaper{position:absolute;left:0;top:0;width:100%;max-height:none;overflow:visible;background:#fff;padding:0}
+  .rpaper{box-shadow:none;padding:0}
+  .noprint{display:none!important}
+}
 /* layout polish */
 .appmain{overflow-x:hidden}
 .tabs{flex-wrap:wrap}.tabs button{min-width:max-content}
@@ -551,7 +559,7 @@ footer p{margin-top:14px;font-size:.98rem}
     var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
     if(view<0){t.textContent='Welcome, '+sc.name;
       b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
-    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}
+    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}if(view===6){renderReports();return}
     b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
     loadRecs();
   }
@@ -1043,6 +1051,156 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     else if(i==='mi'){var it=sitem(v);$('mAv').textContent=it?'Available now: '+fq(it.qty)+' '+it.unit:''}
   });
   pd.addEventListener('submit',function(e){var f=e.target.id;if(f==='kForm'){e.preventDefault();saveItem()}else if(f==='mForm'){e.preventDefault();saveMove()}});
+/* ===== REPORTS & REGISTERS ===== */
+  var RP={d:{},bad:{},si:null,sel:null,rep:null,f:{}};
+  var RF={from:['Start date','date'],to:['End date','date'],cls:['Class','sel'],cat:['Category','sel'],desig:['Designation','sel'],via:['Mode','sel'],iss:['Issued to','sel'],month:['Month','month'],year:['Year','number'],q:['Search','text']};
+  var REPS=[
+   {k:'stu_adm',g:0,t:'Student Admission Register',d:'Students listed by admission date.',f:['from','to','cls','q'],need:['students'],land:1},
+   {k:'stu_list',g:0,t:'Complete Student List',d:'All students with their details.',f:['cls','q'],need:['students'],land:1},
+   {k:'stu_cls',g:0,t:'Class-wise Student Report',d:'Strength and names for every class.',f:['cls','q'],need:['students']},
+   {k:'stf_reg',g:1,t:'Staff Register',d:'All teachers and staff.',f:['desig','q'],need:['staff'],land:1},
+   {k:'stf_des',g:1,t:'Designation-wise Staff Report',d:'Staff grouped by designation.',f:['desig','q'],need:['staff']},
+   {k:'stf_con',g:1,t:'Staff Contact Report',d:'Phone numbers of staff.',f:['desig','q'],need:['staff']},
+   {k:'stk_reg',g:2,t:'Complete Stock Register',d:'All items with available quantity.',f:['cat','q'],need:['stock_items'],land:1},
+   {k:'stk_in',g:2,t:'Stock In Report',d:'Stock received between two dates.',f:['from','to','cat','q'],need:['stock_items','stock_moves'],land:1},
+   {k:'stk_out',g:2,t:'Stock Out Report',d:'Stock issued between two dates.',f:['from','to','cat','iss','q'],need:['stock_items','stock_moves'],land:1},
+   {k:'stk_dmg',g:2,t:'Damaged Items Report',d:'Items marked as damaged.',f:['cat','q'],need:['stock_items'],land:1},
+   {k:'dia_in',g:3,t:'Inward Diary Register',d:'Received letters register.',f:['from','to','via','q'],need:['inward'],land:1},
+   {k:'dia_out',g:3,t:'Outward Dispatch Register',d:'Sent letters register.',f:['from','to','via','q'],need:['outward'],land:1},
+   {k:'monthly',g:4,t:'Monthly School Report',d:'One-month summary of school office work.',f:['month'],need:['students','staff','stock_items','stock_moves','inward','outward']},
+   {k:'annual',g:4,t:'Annual School Summary',d:'Month-by-month summary of one year.',f:['year'],need:['students','staff','stock_items','stock_moves','inward','outward']},
+   {k:'activity',g:4,t:'Date-wise Activity Report',d:'Everything recorded between two dates.',f:['from','to','q'],need:['students','stock_items','stock_moves','inward','outward']}];
+  var RG=['Student Reports','Staff Reports','Stock Reports','Diary & Dispatch Reports','General Reports'],RGI=[0,1,5,4,6];
+  function pad2(n){return String(n).padStart(2,'0')}
+  function inR(d,a,b){if(!d)return !a&&!b;return (!a||d>=a)&&(!b||d<=b)}
+  function qm(t){var q=(RP.f.q||'').toLowerCase();return !q||String(t).toLowerCase().indexOf(q)>=0}
+  function cn(a,b){var x=parseInt(a),y=parseInt(b);return ((isNaN(x)?999:x)-(isNaN(y)?999:y))||String(a).localeCompare(String(b))}
+  function sd(a,k){return a.slice().sort(function(x,y){return String(x[k]||'9999').localeCompare(String(y[k]||'9999'))})}
+  function uniq(a){return a.filter(function(v,i){return v&&a.indexOf(v)===i})}
+  function repOf(k){return REPS.filter(function(r){return r.k===k})[0]}
+  async function loadReportData(){
+    var t=['students','staff','stock_items','stock_moves','inward','outward'],res=await Promise.all(t.map(function(n){return sb.from(n).select('*')}));
+    var si=await sb.from('school_info').select('*').eq('school',me.school.id).maybeSingle();
+    RP.d={};RP.bad={};t.forEach(function(n,i){if(res[i].error){RP.bad[n]=1;RP.d[n]=[]}else RP.d[n]=res[i].data});RP.si=si.data;
+  }
+  async function renderReports(){
+    RP.sel=null;RP.rep=null;$('dbody').textContent='Loading…';
+    await loadReportData();drawCatalog();
+  }
+  function drawCatalog(){
+    $('dbody').innerHTML=RG.map(function(g,gi){return '<h3 style="display:flex;align-items:center;gap:10px;margin:22px 0 12px"><span class="icon" style="margin:0;width:38px;height:38px">'+features[RGI[gi]].i+'</span>'+g+'</h3><div class="grid g3">'+REPS.filter(function(r){return r.g===gi}).map(function(r){return '<button class="card dcard" data-rp="'+r.k+'"><h3 style="font-size:1.02rem">'+r.t+'</h3><p style="font-size:.95rem">'+r.d+'</p></button>'}).join('')+'</div>'}).join('');
+  }
+  function openReport(k){
+    var r=repOf(k),d=RP.d,now=new Date();RP.sel=k;RP.rep=null;
+    var opt={cls:uniq(d.students.map(function(x){return x.class})).sort(cn),cat:CATS,desig:uniq(d.staff.map(function(x){return x.designation})).sort(),via:VIA,iss:ISS};
+    var h=r.f.map(function(f){
+      var m=RF[f],w=f==='q'?'':'';
+      if(m[1]==='sel')return '<div class="field"><label for="rf_'+f+'">'+m[0]+'</label><select id="rf_'+f+'">'+so(opt[f],'', 'All')+'</select></div>';
+      return '<div class="field"><label for="rf_'+f+'">'+m[0]+'</label><input id="rf_'+f+'" type="'+m[1]+'"'+(f==='q'?' placeholder="Type to search inside the report"':'')+'></div>';
+    }).join('');
+    $('dbody').innerHTML='<div class="noprint"><button class="btn btn-line" type="button" id="rpBack" style="padding:7px 18px;margin-bottom:14px">← All reports</button><form id="rpForm" class="formcard" novalidate><h3 style="margin-bottom:14px">'+r.t+'</h3><div class="grid g3">'+h+'</div><button class="btn btn-dark" type="submit">Generate report</button></form></div><div id="rpOut" style="margin-top:20px"></div>';
+    if(r.f.indexOf('month')>=0)$('rf_month').value=now.getFullYear()+'-'+pad2(now.getMonth()+1);
+    if(r.f.indexOf('year')>=0){$('rf_year').value=now.getFullYear();$('rf_year').min='2000';$('rf_year').max='2100'}
+  }
+  function fdesc(r){
+    var f=RP.f,p=[];
+    if(f.cls)p.push('Class: '+f.cls);if(f.cat)p.push('Category: '+f.cat);if(f.desig)p.push('Designation: '+f.desig);if(f.via)p.push('Mode: '+f.via);if(f.iss)p.push('Issued to: '+f.iss);
+    if(f.from||f.to)p.push('Period: '+(dmy(f.from)||'start')+' to '+(dmy(f.to)||'today'));if(f.q)p.push('Search: "'+f.q+'"');
+    return p.join(' · ');
+  }
+  function sec(head,cols,rows,o){return Object.assign({head:head,cols:cols,rows:rows},o||{})}
+  function stuRow(s){return [s.reg_no,s.name,s.father_name,s.class+(s.section?' '+s.section:''),dmy(s.dob)]}
+  function stuF(){var f=RP.f;return RP.d.students.filter(function(s){return (!f.cls||s.class===f.cls)&&qm(s.name+' '+s.father_name+' '+s.reg_no)})}
+  function stfF(){var f=RP.f;return RP.d.staff.filter(function(s){return (!f.desig||s.designation===f.desig)&&qm(s.name+' '+s.designation+' '+s.assigned_class+' '+s.phone)})}
+  function mvF(kind){
+    var f=RP.f;return sd(RP.d.stock_moves.filter(function(m){var it=sitemR(m.item);return m.kind===kind&&inR(m.move_date,f.from,f.to)&&(!f.cat||it.category===f.cat)&&(kind!=='out'||!f.iss||m.party===f.iss)&&qm((it.name||'')+' '+(m.party||'')+' '+(m.purpose||'')+' '+(m.remarks||''))}),'move_date');
+  }
+  function sitemR(id){return RP.d.stock_items.filter(function(x){return x.id===id})[0]||{}}
+  function ymOf(d){return d?d.slice(0,7):''}
+  function cnt(a,k,fn){return a.filter(function(x){return fn(x[k])}).length}
+  var BUILD={
+   stu_adm:function(){var f=RP.f,a=sd(stuF().filter(function(s){return (!f.from&&!f.to)||(s.admission_date&&inR(s.admission_date,f.from,f.to))}),'admission_date');
+     return [sec('',['Reg no','Student name','Father name','Class','Date of birth','Admission date','Phone'],a.map(function(s){return stuRow(s).concat([dmy(s.admission_date),s.phone||''])}),{sn:1,note:function(r){return 'Total students: '+r.length}})]},
+   stu_list:function(){var a=stuF().sort(function(x,y){return cn(x.class,y.class)||String(x.reg_no).localeCompare(y.reg_no,undefined,{numeric:true})});
+     return [sec('',['Reg no','Student name','Father name','Class','Date of birth','Phone','Address'],a.map(function(s){return stuRow(s).concat([s.phone||'',s.address||''])}),{sn:1,note:function(r){return 'Total students: '+r.length}})]},
+   stu_cls:function(){var a=stuF(),cl=uniq(a.map(function(s){return s.class})).sort(cn);
+     return [sec('Class strength',['Class','Number of students'],cl.map(function(c){return [c,a.filter(function(s){return s.class===c}).length]}),{foot:['Total',a.length]})].concat(cl.map(function(c){var b=a.filter(function(s){return s.class===c}).sort(function(x,y){return String(x.reg_no).localeCompare(y.reg_no,undefined,{numeric:true})});return sec('Class '+c+' – '+b.length+' students',['Reg no','Student name','Father name','Section','Date of birth'],b.map(function(s){return [s.reg_no,s.name,s.father_name,s.section||'',dmy(s.dob)]}),{sn:1})}))},
+   stf_reg:function(){return [sec('',['Teacher name','Designation / BPS','Qualification','Assigned class','Phone','CNIC'],stfF().map(function(s){return [s.name,s.designation,s.qualification,s.assigned_class,s.phone,s.cnic]}),{sn:1,note:function(r){return 'Total staff: '+r.length}})]},
+   stf_des:function(){var a=stfF(),ds=uniq(a.map(function(s){return s.designation})).sort();
+     return [sec('Staff by designation',['Designation','Number of staff'],ds.map(function(d){return [d,a.filter(function(s){return s.designation===d}).length]}),{foot:['Total',a.length]})].concat(ds.map(function(d){var b=a.filter(function(s){return s.designation===d});return sec(d+' – '+b.length,['Teacher name','Qualification','Assigned class','Phone'],b.map(function(s){return [s.name,s.qualification,s.assigned_class,s.phone]}),{sn:1})}))},
+   stf_con:function(){return [sec('',['Teacher name','Designation / BPS','Assigned class','Phone'],stfF().map(function(s){return [s.name,s.designation,s.assigned_class,s.phone]}),{sn:1,note:function(r){return 'Total staff: '+r.length}})]},
+   stk_reg:function(){var f=RP.f,a=RP.d.stock_items.filter(function(x){return (!f.cat||x.category===f.cat)&&qm(icode(x.item_no)+' '+x.name+' '+(x.supplier||''))});
+     return [sec('',['Item code','Item name','Category','Available','Unit','Condition','Purchase date','Price (Rs.)','Supplier'],a.map(function(x){return [icode(x.item_no),x.name,x.category,fq(x.qty),x.unit,x.cond,dmy(x.buy_date),x.price==null?'':Number(x.price).toLocaleString(),x.supplier||'']}),{sn:1,note:function(r){return 'Total items: '+r.length+' · Total available quantity: '+fq(a.reduce(function(s,x){return s+Number(x.qty)},0))}})]},
+   stk_in:function(){var a=mvF('in');return [sec('',['Date','Item code','Item name','Category','Quantity','Source / Supplier','Remarks'],a.map(function(m){var i=sitemR(m.item);return [dmy(m.move_date),icode(i.item_no||0),i.name,i.category,fq(m.qty)+' '+i.unit,m.party||'',m.remarks||'']}),{sn:1,note:function(r){return 'Total transactions: '+r.length}})]},
+   stk_out:function(){var a=mvF('out');return [sec('',['Date','Item code','Item name','Category','Quantity','Issued to','Purpose','Remarks'],a.map(function(m){var i=sitemR(m.item);return [dmy(m.move_date),icode(i.item_no||0),i.name,i.category,fq(m.qty)+' '+i.unit,m.party||'',m.purpose||'',m.remarks||'']}),{sn:1,note:function(r){return 'Total transactions: '+r.length}})]},
+   stk_dmg:function(){var f=RP.f,a=RP.d.stock_items.filter(function(x){return x.cond==='Damaged'&&(!f.cat||x.category===f.cat)&&qm(icode(x.item_no)+' '+x.name)});
+     return [sec('',['Item code','Item name','Category','Quantity','Unit','Purchase date','Supplier','Remarks'],a.map(function(x){return [icode(x.item_no),x.name,x.category,fq(x.qty),x.unit,dmy(x.buy_date),x.supplier||'',x.remarks||'']}),{sn:1,note:function(r){return 'Damaged items: '+r.length}})]},
+   dia_in:function(){var f=RP.f,a=sd(RP.d.inward.filter(function(x){return inR(x.entry_date,f.from,f.to)&&(!f.via||x.via===f.via)&&qm(fno('in',x.entry_no)+' '+(x.letter_no||'')+' '+x.party+' '+x.subject+' '+(x.remarks||''))}),'entry_date');
+     return [sec('',['Diary no','Date','Letter no','Received from','Subject','Through','Remarks / Action taken'],a.map(function(x){return [fno('in',x.entry_no),dmy(x.entry_date),x.letter_no||'',x.party,x.subject,x.via,x.remarks||'']}),{note:function(r){return 'Total letters received: '+r.length}})]},
+   dia_out:function(){var f=RP.f,a=sd(RP.d.outward.filter(function(x){return inR(x.entry_date,f.from,f.to)&&(!f.via||x.via===f.via)&&qm(fno('out',x.entry_no)+' '+(x.letter_no||'')+' '+x.party+' '+x.subject+' '+(x.tracking||'')+' '+(x.remarks||''))}),'entry_date');
+     return [sec('',['Dispatch no','Date','Letter no','Sent to','Subject','Through','Tracking no','Remarks'],a.map(function(x){return [fno('out',x.entry_no),dmy(x.entry_date),x.letter_no||'',x.party,x.subject,x.via,x.tracking||'',x.remarks||'']}),{note:function(r){return 'Total letters dispatched: '+r.length}})]},
+   monthly:function(){var d=RP.d,m=RP.f.month||(new Date().toISOString().slice(0,7)),inM=function(v){return ymOf(v)===m};
+     var cls=uniq(d.students.map(function(s){return s.class})).sort(cn);
+     RP.sub=new Date(m+'-01T00:00:00').toLocaleString('en-GB',{month:'long',year:'numeric'});
+     var rows=[['Total students enrolled',d.students.length],['Students admitted this month',cnt(d.students,'admission_date',inM)],['Total teaching / office staff',d.staff.length],['Letters received this month',cnt(d.inward,'entry_date',inM)],['Letters dispatched this month',cnt(d.outward,'entry_date',inM)],['Stock In entries this month',cnt(d.stock_moves.filter(function(x){return x.kind==='in'}),'move_date',inM)],['Stock Out entries this month',cnt(d.stock_moves.filter(function(x){return x.kind==='out'}),'move_date',inM)],['Total stock items',d.stock_items.length],['Damaged items',d.stock_items.filter(function(x){return x.cond==='Damaged'}).length],['Low stock items (5 or less)',d.stock_items.filter(function(x){return Number(x.qty)<=LOW}).length]];
+     RP.zero=rows.every(function(r){return !r[1]});
+     return [sec('Summary for '+RP.sub,['Detail','Count'],rows),sec('Class-wise enrolment',['Class','Students'],cls.map(function(c){return [c,d.students.filter(function(s){return s.class===c}).length]}),{foot:['Total',d.students.length]})]},
+   annual:function(){var d=RP.d,y=RP.f.year||String(new Date().getFullYear()),rows=[],T=[0,0,0,0,0];
+     for(var i=0;i<12;i++){var m=y+'-'+pad2(i+1),f=function(v){return ymOf(v)===m};var r=[cnt(d.students,'admission_date',f),cnt(d.inward,'entry_date',f),cnt(d.outward,'entry_date',f),cnt(d.stock_moves.filter(function(x){return x.kind==='in'}),'move_date',f),cnt(d.stock_moves.filter(function(x){return x.kind==='out'}),'move_date',f)];r.forEach(function(v,j){T[j]+=v});rows.push([new Date(y+'-'+pad2(i+1)+'-01T00:00:00').toLocaleString('en-GB',{month:'long'})].concat(r))}
+     RP.sub='Year '+y;RP.zero=T.every(function(v){return !v})&&!d.students.length&&!d.staff.length&&!d.stock_items.length;
+     return [sec('Month-wise summary – '+y,['Month','Students admitted','Letters received','Letters dispatched','Stock In entries','Stock Out entries'],rows,{foot:['Total'].concat(T)}),sec('Current position',['Detail','Count'],[['Total students enrolled',d.students.length],['Total staff',d.staff.length],['Total stock items',d.stock_items.length],['Damaged items',d.stock_items.filter(function(x){return x.cond==='Damaged'}).length]])]},
+   activity:function(){var f=RP.f,d=RP.d,ev=[];
+     d.students.forEach(function(s){if(s.admission_date)ev.push([s.admission_date,'Students','Student admitted: '+s.name+' (Class '+s.class+')','Reg no '+s.reg_no])});
+     d.inward.forEach(function(x){ev.push([x.entry_date,'Diary','Letter received from '+x.party+': '+x.subject,fno('in',x.entry_no)])});
+     d.outward.forEach(function(x){ev.push([x.entry_date,'Dispatch','Letter sent to '+x.party+': '+x.subject,fno('out',x.entry_no)])});
+     d.stock_moves.forEach(function(m){var i=sitemR(m.item);ev.push([m.move_date,'Stock',(m.kind==='in'?'Stock In: ':'Stock Out: ')+i.name+' – '+fq(m.qty)+' '+i.unit+(m.party?' ('+m.party+')':''),icode(i.item_no||0)])});
+     ev=ev.filter(function(e){return inR(e[0],f.from,f.to)&&qm(e.join(' '))}).sort(function(a,b){return a[0].localeCompare(b[0])});
+     return [sec('',['Date','Module','Activity','Reference'],ev.map(function(e){return [dmy(e[0])].concat(e.slice(1))}),{sn:1,note:function(r){return 'Total activities: '+r.length}})]}
+  };
+  function makeReport(k){
+    var r=repOf(k);RP.sub='';RP.zero=false;
+    var bad=r.need.filter(function(n){return RP.bad[n]});
+    if(bad.length)return {err:'Could not load some records ('+bad.join(', ')+'). Please run the SQL files for those modules in Supabase first.'};
+    var secs=BUILD[k]();
+    secs.forEach(function(s){if(s.sn){s.cols=['S.No'].concat(s.cols);s.rows=s.rows.map(function(x,i){return [i+1].concat(x)})}if(s.note)s.noteText=s.note(s.rows)});
+    var emp=RP.zero||secs.every(function(x){return !x.rows.length});
+    return {t:r.t+(RP.sub?' – '+RP.sub:''),desc:fdesc(r),secs:secs,land:!!r.land,empty:emp};
+  }
+  function rpHTML(rep,padv){
+    var si=RP.si||{},nm=esc(si.name||me.school.name),th='border:1px solid #333;padding:4px 6px;font-size:11px;text-align:left',tb='font-size:11px;border:1px solid #333;padding:4px 6px';
+    var info=si.emis?'EMIS Code: '+esc(si.emis)+(si.district?' · District: '+esc(si.district):'')+(si.tehsil?' · Tehsil: '+esc(si.tehsil):''):'EMIS code not added yet (add it in School Dashboard)';
+    return '<div style="font-family:Arial,sans-serif;color:#000;padding:'+padv+'"><div style="text-align:center;border-bottom:2px solid #0b3d2e;padding-bottom:8px;margin-bottom:12px"><h2 style="margin:0;font-size:20px;color:#0b3d2e">'+nm+'</h2><p style="margin:3px 0;font-size:12px">'+info+'</p><h3 style="margin:8px 0 2px;font-size:16px">'+esc(rep.t)+'</h3>'+(rep.desc?'<p style="margin:2px 0;font-size:11px">'+esc(rep.desc)+'</p>':'')+'<p style="margin:2px 0;font-size:11px">Report generated on: '+new Date().toLocaleDateString('en-GB')+'</p></div>'+
+    rep.secs.map(function(s){return (s.head?'<h4 style="margin:14px 0 6px;font-size:13px;page-break-after:avoid">'+esc(s.head)+'</h4>':'')+(s.rows.length?'<table style="width:100%;border-collapse:collapse"><thead style="display:table-header-group"><tr>'+s.cols.map(function(c){return '<th style="'+th+';background:#e8f6ef">'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+s.rows.map(function(r){return '<tr style="page-break-inside:avoid">'+r.map(function(c){return '<td style="'+tb+'">'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')+(s.foot?'<tr style="font-weight:bold;background:#f3f8f5">'+s.foot.map(function(c){return '<td style="'+tb+'">'+esc(c)+'</td>'}).join('')+'</tr>':'')+'</tbody></table>':'<p style="font-size:12px;color:#555">No records found.</p>')+(s.noteText?'<p style="margin:6px 0;font-size:11px;font-weight:bold">'+esc(s.noteText)+'</p>':'')}).join('')+
+    '<table style="width:100%;margin-top:46px;font-size:12px;page-break-inside:avoid"><tr><td style="width:50%">Clerk signature: ____________________</td><td style="text-align:right">Headmaster / Principal signature: ____________________</td></tr></table></div>';
+  }
+  function rpCsv(rep){
+    var si=RP.si||{},out=[[si.name||me.school.name],['EMIS Code',si.emis||''],[rep.t],['Generated on',new Date().toLocaleDateString('en-GB')],[]];
+    rep.secs.forEach(function(s){if(s.head)out.push([s.head]);out.push(s.cols);s.rows.forEach(function(r){out.push(r)});if(s.foot)out.push(s.foot);if(s.noteText)out.push([s.noteText]);out.push([])});
+    return '\ufeff'+out.map(function(r){return r.map(function(t){return '"'+String(t==null?'':t).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  }
+  function rpName(rep){return rep.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+  async function rpGenerate(){
+    var r=repOf(RP.sel);RP.f={};
+    r.f.forEach(function(f){RP.f[f]=($('rf_'+f).value||'').trim()});
+    if(RP.f.from&&RP.f.to&&RP.f.from>RP.f.to){$('rpOut').innerHTML=empty('Check the dates','Start date must be before the end date.');RP.rep=null;return}
+    await loadReportData();var rep=makeReport(RP.sel);RP.rep=rep.err?null:rep;var o=$('rpOut');
+    if(rep.err){o.innerHTML=empty('Could not load records',rep.err);return}
+    if(rep.empty){o.innerHTML=empty('No Records Found','There are no saved records for this report and the selected filters.');RP.rep=null;return}
+    o.innerHTML='<div class="tb noprint"><button type="button" class="pri" id="rpPrint">Print report</button><button type="button" id="rpPdf">Download PDF</button>'+(rep.secs.some(function(s){return s.rows.length})?'<button type="button" id="rpCsv">Export CSV (Excel)</button>':'')+'</div><div class="pagewrap" id="rpPaper"><div class="rpaper">'+rpHTML(rep,'12px')+'</div></div>';
+  }
+  function rpPrint(){var r=RP.rep;popup(rpHTML(r,'0'),r.t,'@page{size:A4 '+(r.land?'landscape':'portrait')+';margin:10mm 10mm 14mm 10mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:10px}}')}
+  function rpPdf(){
+    var r=RP.rep;if(!window.html2pdf){alert('PDF tool could not load. Use Print and choose Save as PDF.');return}
+    html2pdf().set({margin:[10,10,14,10],filename:rpName(r)+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:r.land?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:'tr'}}).from(rpHTML(r,'0'),'string').toPdf().get('pdf').then(function(pdf){var n=pdf.internal.getNumberOfPages(),w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight();for(var i=1;i<=n;i++){pdf.setPage(i);pdf.setFontSize(9);pdf.text('Page '+i+' of '+n,w-12,h-6,{align:'right'})}}).save();
+  }
+  pd.addEventListener('click',function(e){
+    var t=e.target,x;
+    if(x=t.closest('[data-rp]'))openReport(x.dataset.rp);
+    else if(t.id==='rpBack')drawCatalog();
+    else if(t.id==='rpPrint')rpPrint();else if(t.id==='rpPdf')rpPdf();
+    else if(t.id==='rpCsv')dl(rpName(RP.rep)+'.csv',rpCsv(RP.rep),'text/csv;charset=utf-8');
+  });
+  pd.addEventListener('submit',function(e){if(e.target.id==='rpForm'){e.preventDefault();rpGenerate()}});
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
     if(r.error){l.textContent='Could not load records. Please try again.';return}
