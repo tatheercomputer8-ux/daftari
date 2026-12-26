@@ -331,7 +331,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
   <div class="section">
     <div class="wrap">
-      <div class="head center"><h2>Modules for the school office</h2><p class="lead">Seven tools, designed around the daily work of a school clerk.</p></div>
+      <div class="head center"><h2>Modules for the school office</h2><p class="lead">Eight tools, designed around the daily work of a school clerk.</p></div>
       <div class="grid g4" id="homeFeatures"></div>
       <div style="text-align:center;margin-top:36px"><a href="#features" class="btn btn-line">See all features</a></div>
     </div>
@@ -405,7 +405,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
 <!-- ============ FEATURES ============ -->
 <section class="page" id="page-features">
-  <div class="banner"><div class="wrap"><h1>Features</h1><p>Seven modules covering the daily work of a school office.</p></div></div>
+  <div class="banner"><div class="wrap"><h1>Features</h1><p>Eight modules covering the daily work of a school office.</p></div></div>
   <div class="section">
     <div class="wrap">
       <div class="grid g3" id="allFeatures"></div>
@@ -531,7 +531,8 @@ footer p{margin-top:14px;font-size:.98rem}
     {t:'Documents & Letter Generator',d:'Prepare common office letters and certificates from saved records.',i:ic('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>')},
     {t:'Diary & Dispatch Management',d:'Record incoming and outgoing letters in a digital diary and dispatch register.',i:ic('<path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM8 8h7M8 12h7"/>')},
     {t:'School Stock Management',d:'Track school stock and office supplies in one list.',i:ic('<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>')},
-    {t:'Reports & Registers',d:'Generate the reports and registers the school office needs.',i:ic('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>')}
+    {t:'Reports & Registers',d:'Generate the reports and registers the school office needs.',i:ic('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>')},
+    {t:'NSB Fund Management',d:'Record non-salary budget, funds, expenses, bills and payment vouchers.',i:ic('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>')}
   ];
   function card(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}
   document.getElementById('allFeatures').innerHTML=features.map(card).join('');
@@ -559,7 +560,7 @@ footer p{margin-top:14px;font-size:.98rem}
     var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
     if(view<0){t.textContent='Welcome, '+sc.name;
       b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
-    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}if(view===6){renderReports();return}
+    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}if(view===6){renderReports();return}if(view===7){renderNsb();return}
     b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
     loadRecs();
   }
@@ -1201,6 +1202,332 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     else if(t.id==='rpCsv')dl(rpName(RP.rep)+'.csv',rpCsv(RP.rep),'text/csv;charset=utf-8');
   });
   pd.addEventListener('submit',function(e){if(e.target.id==='rpForm'){e.preventDefault();rpGenerate()}});
+/* ===== NSB FUND MANAGEMENT ===== */
+  var NS={tab:'dash',fy:'',d:{},edit:{},pre:null,fromBill:null,show:false,q:'',cb:{from:'',to:''},nr:{sel:'al',f:{}},billEdit:null,billSaved:null,attach:null};
+  var NT=[['dash','Dashboard'],['al','Budget Allocation'],['fu','Funds Received'],['ex','Expenses'],['bills','Bills & Invoices'],['pu','Purchase Register'],['cb','Cash Book'],['rep','Reports'],['set','Settings']];
+  var DEFCAT=['Repair & Maintenance','Electricity & Utilities','Educational Materials','Furniture & Equipment','Stationery','Sanitation & Cleanliness','Other Approved Expenses'],METH=['Cash','Cheque','Bank Transfer','Online / Other'];
+  var NTBL={al:'nsb_allocations',fu:'nsb_funds',ex:'nsb_expenses',up:'nsb_uploads',bi:'nsb_bills',pu:'nsb_purchases',ca:'nsb_categories'};
+  function A(a){return a.filter(function(x){return !x.void})}
+  function sumA(a,k){return a.reduce(function(s,x){return s+Number(x[k]||0)},0)}
+  function rs(n){return 'Rs. '+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+  function nf(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function r2(n){return Math.round(Number(n)*100)/100}
+  function fyOf(d){if(!d)return '';var y=+d.slice(0,4),m=+d.slice(5,7);return m>=7?y+'-'+pad2((y+1)%100):(y-1)+'-'+pad2(y%100)}
+  function fyRange(fy){var y=+fy.slice(0,4);return [y+'-07-01',(y+1)+'-06-30']}
+  function fyOpts(){var d=NS.d,a=d.al.map(function(x){return x.fy}).concat(d.fu.map(function(x){return x.fy}),d.ex.map(function(x){return fyOf(x.exp_date)}),[fyOf(today()),fyOf((+today().slice(0,4)-1)+'-12-01')]);return uniq(a).sort().reverse()}
+  function vno(x){return 'PV-'+String(x.exp_no).padStart(4,'0')}
+  function bno(x){return 'BILL-'+String(x.bill_no).padStart(4,'0')}
+  function words(n){
+    n=r2(n);var r=Math.floor(n),p=Math.round((n-r)*100),o=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],t=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+    function two(x){return x<20?o[x]:t[Math.floor(x/10)]+(x%10?' '+o[x%10]:'')}
+    function three(x){return (x>=100?o[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'')}
+    if(!r&&!p)return 'Zero Rupees Only';
+    var pt=[],cr=Math.floor(r/1e7),lk=Math.floor(r%1e7/1e5),th=Math.floor(r%1e5/1e3),re=r%1000;
+    if(cr)pt.push(three(cr)+' Crore');if(lk)pt.push(two(lk)+' Lakh');if(th)pt.push(two(th)+' Thousand');if(re)pt.push(three(re));
+    return 'Rupees '+(pt.join(' ')||'Zero')+(p?' and '+two(p)+' Paisa':'')+' Only';
+  }
+  function nCalc(fy){
+    var d=NS.d,op=Number(d.st.opening_balance||0),al=A(d.al),fu=A(d.fu),ex=A(d.ex),up=A(d.up),e=function(x){return fyOf(x.exp_date)};
+    var open=op+(fy?sumA(fu.filter(function(x){return x.fy<fy}),'amount')-sumA(ex.filter(function(x){return e(x)<fy}),'amount'):0);
+    var a=fy?al.filter(function(x){return x.fy===fy}):al,f=fy?fu.filter(function(x){return x.fy===fy}):fu,x2=fy?ex.filter(function(x){return e(x)===fy}):ex,u=fy?up.filter(function(x){return fyOf(x.bill_date)===fy}):up;
+    var recv=sumA(f,'amount'),exp=sumA(x2,'amount');
+    return {alloc:sumA(a,'amount'),recv:recv,exp:exp,open:open,avail:open+recv,rem:open+recv-exp,vouchers:x2.length,bills:u.length};
+  }
+  function nBal(){var c=nCalc('');return c.rem}
+  async function loadNsb(){
+    var T=['al','fu','ex','up','bi','pu','ca'],r=await Promise.all(T.map(function(k){return sb.from(NTBL[k]).select('*').order('id',{ascending:false})}));
+    var au=await sb.from('nsb_audit').select('*').order('id',{ascending:false}).limit(100),st=await sb.from('nsb_settings').select('*').eq('school',me.school.id).maybeSingle(),si=await sb.from('school_info').select('*').eq('school',me.school.id).maybeSingle();
+    if(r.some(function(x){return x.error})||au.error||st.error)return false;
+    var d={};T.forEach(function(k,i){d[k]=r[i].data});d.au=au.data;d.st=st.data||{opening_balance:0};NS.d=d;RP.si=si.data;
+    if(!d.ca.length){await sb.from('nsb_categories').insert(DEFCAT.map(function(n){return {school:me.school.id,name:n,active:true}}));var c=await sb.from('nsb_categories').select('*').order('id');d.ca=c.data||[]}
+    d.ca.sort(function(a,b){return a.id-b.id});return true;
+  }
+  function renderNsb(){
+    NS.edit={};NS.pre=null;NS.fromBill=null;NS.billEdit=null;NS.attach=null;
+    $('dbody').innerHTML='<div class="tabs" id="ntabs">'+NT.map(function(t){return '<button data-nt="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><p class="hintline">Entries here are the school office\'s own records. Entering an expense does not mean it is approved by the department.</p><div id="nwork">Loading…</div>';
+    loadNsb().then(function(ok){if(ok)drawNsb();else $('nwork').textContent='Could not load. Please run nsb.sql in Supabase first.'});
+  }
+  async function nReload(){await loadNsb();drawNsb()}
+  function drawNsb(){
+    var t=NS.tab;document.querySelectorAll('[data-nt]').forEach(function(b){b.classList.toggle('on',b.dataset.nt===t)});
+    if(t==='dash')nDash();else if(t==='al'||t==='fu'||t==='pu')nCrud(t);else if(t==='ex')nEx();else if(t==='bills')nBills();else if(t==='cb')nCash();else if(t==='rep')nRep();else nSet();
+  }
+  function nDash(){
+    var c=nCalc(NS.fy),cd=function(l,v,s){return '<div class="icard"><small>'+l+'</small><strong style="font-size:1.5rem">'+v+'</strong>'+(s?'<small style="display:block;margin-top:4px">'+s+'</small>':'')+'</div>'};
+    $('nwork').innerHTML='<div class="tb"><label class="tl">Financial year <select id="n_fy"><option value="">All years</option>'+so(fyOpts(),NS.fy)+'</select></label></div><div class="grid g3">'+cd('Total allocated budget',rs(c.alloc))+cd('Total funds received',rs(c.recv),'Opening balance: '+rs(c.open))+cd('Total expenses',rs(c.exp))+cd('Remaining balance',rs(c.rem),'Available funds '+rs(c.avail)+' − expenses '+rs(c.exp))+cd('Total payment vouchers',c.vouchers)+cd('Total uploaded bills',c.bills)+'</div><p class="hintline" style="margin-top:14px">Total available funds = opening balance + funds received. Remaining balance = available funds − expenses entered. Cancelled records are not counted.</p>';
+  }
+  /* ---- generic registers: allocation, funds, purchases ---- */
+  var NC={
+   al:{t:'Budget allocation',f:[['fy','Financial year','fy',1],['alloc_date','Allocation date','date',1],['amount','Allocated amount (Rs.)','number',1],['ref_no','Allocation reference number','text',1],['remarks','Remarks','text',0]],file:'Upload allocation letter',date:'alloc_date',cols:[['Date','alloc_date','d'],['Financial year','fy'],['Reference no','ref_no'],['Amount','amount','m'],['Remarks','remarks']]},
+   fu:{t:'Fund received',f:[['recv_date','Received date','date',1],['fy','Financial year','fy',1],['amount','Amount received (Rs.)','number',1],['ref_no','Payment / reference number','text',1],['bank','Bank transaction details','text',0],['remarks','Remarks','text',0]],file:'Upload supporting document',date:'recv_date',cols:[['Date','recv_date','d'],['Financial year','fy'],['Reference no','ref_no'],['Amount','amount','m'],['Bank details','bank'],['Remarks','remarks']]},
+   pu:{t:'Purchase',f:[['buy_date','Purchase date','date',1],['item','Item name','text',1],['qty','Quantity','number',1],['unit_price','Unit price (Rs.)','number',1],['vendor','Vendor name','text',1],['bill_no','Bill number','text',0],['category','Related expense category','cat',1]],date:'buy_date',cols:[['Date','buy_date','d'],['Item','item'],['Qty','qty'],['Unit price','unit_price','m'],['Total','total','m'],['Vendor','vendor'],['Bill no','bill_no'],['Category','category']]}};
+  function catOpts(sel){return so(A(NS.d.ca).filter(function(c){return c.active||c.name===sel}).map(function(c){return c.name}),sel,'Select category')}
+  function nCrud(k){
+    var c=NC[k],x=NS.edit[k]?NS.d[k].filter(function(y){return y.id===NS.edit[k]})[0]:null;
+    var form=c.f.map(function(f){var id='g_'+f[0],l=f[1]+(f[3]?' *':'');
+      if(f[2]==='fy')return '<div class="field"><label for="'+id+'">'+l+'</label><select id="'+id+'">'+so(fyOpts(),x?x[f[0]]:fyOf(today()))+'</select></div>';
+      if(f[2]==='cat')return '<div class="field"><label for="'+id+'">'+l+'</label><select id="'+id+'">'+catOpts(x&&x[f[0]])+'</select></div>';
+      return fld(id,f[1],f[2],f[3])}).join('');
+    $('nwork').innerHTML='<form id="nForm" class="formcard" style="margin-bottom:18px" novalidate><h3 style="margin-bottom:12px">'+(x?'Edit ':'Add ')+c.t.toLowerCase()+'</h3><div class="grid g3">'+form+(c.file?'<div class="field"><label for="g_file">'+c.file+' (PDF, JPG or PNG)</label><input id="g_file" type="file" accept=".pdf,.jpg,.jpeg,.png"><small id="g_cur" style="color:var(--muted)"></small></div>':'')+'</div><button class="btn btn-dark" type="submit">'+(x?'Save changes':'Save')+'</button> '+(x?'<button class="btn btn-line" type="button" id="nCancel">Cancel edit</button>':'')+'<div class="msg" id="nMsg" role="status"></div></form><div class="tb"><input id="n_q" class="tbt" type="search" placeholder="Search"><label class="tl"><input type="checkbox" id="n_sv" style="width:auto"> Show cancelled</label></div><div id="nlist"></div>';
+    document.querySelectorAll('#nForm input[type=number]').forEach(function(i){i.min='0';i.step='any'});
+    if(x){c.f.forEach(function(f){$('g_'+f[0]).value=x[f[0]]==null?'':x[f[0]]});if(c.file&&x.file_name)$('g_cur').textContent='Current file: '+x.file_name}else if(c.date&&$('g_'+c.date))$('g_'+c.date).value=today();
+    $('n_q').value=NS.q;$('n_sv').checked=NS.show;nList(k);
+  }
+  function cell(v,f){return f==='d'?dmy(v):f==='m'?rs(v):esc(v)}
+  function vstat(x){return x.void?'<br><span class="bdg bad">Cancelled</span> <small>'+esc(x.void_reason)+'</small>':''}
+  function nList(k){
+    var c=NC[k],q=NS.q.toLowerCase(),a=NS.d[k].filter(function(x){return (NS.show||!x.void)&&(!q||c.cols.map(function(cc){return x[cc[1]]}).join(' ').toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return String(b[c.date]).localeCompare(a[c.date])});
+    var tot=k==='pu'?'total':'amount';
+    $('nlist').innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Records: '+a.filter(function(x){return !x.void}).length+' · Total: <b>'+rs(sumA(A(a),tot))+'</b></p><div class="tblwrap"><table class="tbl"><tr>'+c.cols.map(function(cc){return '<th>'+cc[0]+'</th>'}).join('')+(c.file?'<th>Document</th>':'')+'<th></th></tr>'+a.map(function(x){return '<tr'+(x.void?' class="vd"':'')+'>'+c.cols.map(function(cc,i){return '<td>'+cell(x[cc[1]],cc[2])+(i===0?vstat(x):'')+'</td>'}).join('')+(c.file?'<td>'+(x.file_path?'<button class="del edit" data-nview="'+k+':'+x.id+'">View</button>':'—')+'</td>':'')+'<td>'+(x.void?'':'<button class="del edit" data-ned="'+k+':'+x.id+'">Edit</button> <button class="del" data-nvoid="'+k+':'+x.id+'">Cancel</button>')+'</td></tr>'}).join('')+'</table></div>':empty('No records found','Use the form above to add the first record.');
+  }
+  async function nUp(file){
+    if(!file)return {};
+    if(!/\.(pdf|jpe?g|png)$/i.test(file.name))return {err:'Please choose a PDF, JPG or PNG file.'};
+    if(file.size>5*1024*1024)return {err:'The file is larger than 5 MB.'};
+    var path=me.school.id+'/nsb/'+Date.now()+'-'+file.name.replace(/[^\w.\-]/g,'_'),u=await sb.storage.from('letters').upload(path,file,{contentType:file.type||'application/octet-stream'});
+    return u.error?{err:'Could not upload the file. Please try again.'}:{path:path,name:file.name};
+  }
+  async function nOpen(path,dlf){
+    var w=window.open('','_blank'),r=await sb.storage.from('letters').createSignedUrl(path,300,dlf?{download:true}:undefined);
+    if(r.error){if(w)w.close();toast('Could not open the file');return}if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl;
+  }
+  async function nSaveCrud(){
+    var k=NS.tabk||NS.tab,c=NC[k],x=NS.edit[k]?NS.d[k].filter(function(y){return y.id===NS.edit[k]})[0]:null,o={},v=function(i){return $('g_'+i).value.trim()};
+    for(var i=0;i<c.f.length;i++){var f=c.f[i],val=v(f[0]);
+      if(f[3]&&!val){show('nMsg','Please fill in all required fields.');return}
+      if(f[2]==='number'){var n=Number(val||0);if(isNaN(n)||n<0||(f[0]!=='unit_price'&&f[3]&&n<=0)){show('nMsg','Please enter a valid amount greater than zero.');return}o[f[0]]=n}else o[f[0]]=val||null}
+    if(k==='pu')o.total=r2(o.qty*o.unit_price);
+    if(k==='fu'&&x&&nBal()-Number(x.amount)+o.amount<0){show('nMsg','This change would make the balance negative.');return}
+    var fl=c.file&&$('g_file').files[0],up=await nUp(fl);if(up.err){show('nMsg',up.err);return}
+    if(up.path){o.file_path=up.path;o.file_name=up.name}
+    var r=x?await sb.from(NTBL[k]).update(o).eq('id',x.id):await sb.from(NTBL[k]).insert(Object.assign({school:me.school.id},o));
+    if(r.error){show('nMsg',/negative/i.test(r.error.message)?'This would make the balance negative.':'Could not save. Please try again.');return}
+    NS.edit[k]=null;await nReload();toast(x?'Record updated':'Record saved');
+  }
+  async function nVoid(k,id){
+    var x=NS.d[k].filter(function(y){return String(y.id)===id})[0];if(!x)return;
+    if(k==='fu'&&nBal()-Number(x.amount)<0){alert('This record cannot be cancelled because the balance would become negative.');return}
+    var why=prompt('Cancelling keeps the record in history but removes it from totals.\nPlease type the reason for cancelling:');if(!why||!why.trim())return;
+    var r=await sb.from(NTBL[k]).update({void:true,void_reason:why.trim(),voided_at:new Date().toISOString()}).eq('id',x.id);
+    if(r.error){toast('Could not cancel');return}await nReload();toast('Record cancelled');
+  }
+  /* ---- expenses & vouchers ---- */
+  function exForm(){
+    var x=NS.edit.ex?NS.d.ex.filter(function(y){return y.id===NS.edit.ex})[0]:null,p=NS.pre||{},nn=NS.d.ex.reduce(function(m,y){return Math.max(m,y.exp_no)},0)+1;
+    return '<form id="eForm" class="formcard" style="margin-bottom:18px" novalidate><h3 style="margin-bottom:12px">'+(x?'Edit expense':'Add expense')+'</h3><div class="grid g3"><div class="field"><label for="e_no">Voucher number (automatic)</label><input id="e_no" readonly value="'+vno({exp_no:x?x.exp_no:nn})+'"></div>'+fld('e_date','Expense date','date',1)+'<div class="field"><label for="e_cat">Expense head / category *</label><select id="e_cat">'+catOpts(x?x.category:p.cat)+'</select></div>'+fld('e_desc','Description of expense','text',1)+fld('e_vendor','Vendor / shop name','text',1)+fld('e_bill','Bill number','text',0)+fld('e_amt','Bill amount (Rs.)','number',1)+'<div class="field"><label for="e_method">Payment method *</label><select id="e_method">'+so(METH,x&&x.method)+'</select></div>'+fld('e_ref','Payment reference number','text',0)+fld('e_rem','Remarks','text',0)+(x?'':'<div class="field"><label for="e_file">Upload original bill (PDF, JPG or PNG)</label><input id="e_file" type="file" accept=".pdf,.jpg,.jpeg,.png"></div>')+'</div>'+(p.fromBill?'<p class="hintline">Prepared from '+esc(p.fromBill)+'. The bill itself is not an expense until you save this payment.</p>':'')+'<button class="btn btn-dark" type="submit">'+(x?'Save changes':'Save expense')+'</button> '+(x?'<button class="btn btn-line" type="button" id="nCancel">Cancel edit</button>':(NS.pre?'<button class="btn btn-line" type="button" id="nCancel">Clear</button>':''))+'<div class="msg" id="nMsg" role="status"></div></form>';
+  }
+  function nEx(){
+    var x=NS.edit.ex?NS.d.ex.filter(function(y){return y.id===NS.edit.ex})[0]:null,p=NS.pre||{};
+    $('nwork').innerHTML='<div id="nvwrap"></div>'+exForm()+'<div class="tb"><input id="n_q" class="tbt" type="search" placeholder="Search voucher, vendor, bill number or amount"><label class="tl"><input type="checkbox" id="n_sv" style="width:auto"> Show cancelled</label></div><div id="nlist"></div>';
+    var e=$('e_amt');e.min='0';e.step='any';
+    if(x){setv({e_date:x.exp_date,e_desc:x.description,e_vendor:x.vendor,e_bill:x.bill_no,e_amt:x.amount,e_ref:x.pay_ref,e_rem:x.remarks})}
+    else setv({e_date:p.date||today(),e_desc:p.desc,e_vendor:p.vendor,e_bill:p.bill_no,e_amt:p.amount});
+    $('n_q').value=NS.q;$('n_sv').checked=NS.show;exList();
+  }
+  function exList(){
+    var q=NS.q.toLowerCase(),a=NS.d.ex.filter(function(x){return (NS.show||!x.void)&&(!q||(vno(x)+' '+x.exp_date+' '+dmy(x.exp_date)+' '+x.vendor+' '+(x.bill_no||'')+' '+x.amount+' '+x.description+' '+x.category).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.exp_no-a.exp_no});
+    $('nlist').innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Expenses: '+A(a).length+' · Total: <b>'+rs(sumA(A(a),'amount'))+'</b> · Remaining balance: <b>'+rs(nBal())+'</b></p><div class="tblwrap"><table class="tbl"><tr><th>Voucher</th><th>Date</th><th>Category</th><th>Description</th><th>Vendor</th><th>Bill no</th><th>Amount</th><th>Method</th><th>Bill</th><th></th></tr>'+a.map(function(x){var u=A(NS.d.up).filter(function(y){return y.expense_id===x.id}),b=A(NS.d.bi).filter(function(y){return y.expense_id===x.id});
+      return '<tr'+(x.void?' class="vd"':'')+'><td><b>'+vno(x)+'</b>'+vstat(x)+'</td><td>'+dmy(x.exp_date)+'</td><td>'+esc(x.category)+'</td><td style="white-space:normal;min-width:160px">'+esc(x.description)+'</td><td>'+esc(x.vendor)+'</td><td>'+esc(x.bill_no)+'</td><td><b>'+rs(x.amount)+'</b></td><td>'+esc(x.method)+'</td><td>'+(u.length?'<button class="del edit" data-nvx="'+x.id+'">View ('+u.length+')</button>':'—')+(b.length?' <span class="bdg ok">Prepared bill</span>':'')+'</td><td>'+(x.void?'':'<button class="del edit" data-nvou="'+x.id+'">Voucher</button> <button class="del edit" data-ned="ex:'+x.id+'">Edit</button> <button class="del" data-nvoid="ex:'+x.id+'">Cancel</button>')+'</td></tr>'}).join('')+'</table></div>':empty('No expenses found','Use the form above to enter the first expense.');
+  }
+  async function nSaveEx(){
+    var v=function(i){return $(i).value.trim()},x=NS.edit.ex?NS.d.ex.filter(function(y){return y.id===NS.edit.ex})[0]:null,amt=Number(v('e_amt'));
+    if(!v('e_date')||!v('e_cat')||!v('e_desc')||!v('e_vendor')||!(amt>0)){show('nMsg','Please fill in date, category, description, vendor and an amount greater than zero.');return}
+    var o={exp_date:v('e_date'),category:v('e_cat'),description:v('e_desc'),vendor:v('e_vendor'),bill_no:v('e_bill')||null,amount:amt,method:v('e_method'),pay_ref:v('e_ref')||null,remarks:v('e_rem')||null};
+    var dup=A(NS.d.ex).filter(function(y){return (!x||y.id!==x.id)&&y.vendor.toLowerCase()===o.vendor.toLowerCase()&&((o.bill_no&&y.bill_no===o.bill_no)||(y.exp_date===o.exp_date&&Number(y.amount)===amt&&y.description.toLowerCase()===o.description.toLowerCase()))})[0];
+    if(dup){show('nMsg','A similar expense ('+vno(dup)+') is already recorded. Please check to avoid entering the same expense twice.');return}
+    if(amt>nBal()+(x?Number(x.amount):0)){show('nMsg','Not enough balance. Remaining balance is '+rs(nBal()+(x?Number(x.amount):0))+'.');return}
+    var fb=NS.fromBill?NS.d.bi.filter(function(b){return b.id===NS.fromBill})[0]:null;
+    if(fb&&fb.expense_id){show('nMsg','This bill is already linked to an expense.');return}
+    var fl=$('e_file')&&$('e_file').files[0],up=await nUp(fl);if(up.err){show('nMsg',up.err);return}
+    var r,id;
+    if(x){r=await sb.from('nsb_expenses').update(o).eq('id',x.id);id=x.id}
+    else for(var t=0;t<3;t++){var n=NS.d.ex.reduce(function(m,y){return Math.max(m,y.exp_no)},0)+1;r=await sb.from('nsb_expenses').insert(Object.assign({school:me.school.id,exp_no:n},o)).select('id').single();if(!r.error){id=r.data.id;break}if(r.error.code!=='23505')break;await loadNsb()}
+    if(r.error){show('nMsg',/negative/i.test(r.error.message)?'This would make the balance negative.':'Could not save. Please try again.');return}
+    if(up.path)await sb.from('nsb_uploads').insert({school:me.school.id,bill_date:o.exp_date,vendor:o.vendor,bill_no:o.bill_no,amount:amt,expense_id:id,file_path:up.path,file_name:up.name});
+    if(fb)await sb.from('nsb_bills').update({expense_id:id}).eq('id',fb.id);
+    NS.edit.ex=null;NS.pre=null;NS.fromBill=null;await nReload();toast(x?'Expense updated':'Expense saved');
+  }
+  function voucherHTML(x){
+    var si=RP.si||{},nm=esc(si.name||me.school.name),ln=function(l){return '<td style="width:25%;padding-top:50px;text-align:center;font-size:11px"><div style="border-top:1px solid #000;margin:0 8px;padding-top:4px">'+l+'</div></td>'},row=function(l,v){return '<tr><td style="padding:8px 6px;width:30%;font-weight:bold;border:1px solid #333;background:#f3f8f5">'+l+'</td><td style="padding:8px 6px;border:1px solid #333">'+v+'</td></tr>'};
+    return '<div style="font-family:Arial,sans-serif;color:#000;padding:10mm;box-sizing:border-box"><div style="text-align:center;border-bottom:2px solid #0b3d2e;padding-bottom:8px"><h2 style="margin:0;color:#0b3d2e">'+nm+'</h2><p style="margin:3px 0;font-size:12px">EMIS Code: '+esc(si.emis||'—')+(si.district?' · District: '+esc(si.district):'')+'</p><h3 style="margin:10px 0 0;letter-spacing:2px">PAYMENT VOUCHER</h3></div><table style="width:100%;margin:14px 0;font-size:13px"><tr><td><b>Voucher No:</b> '+vno(x)+'</td><td style="text-align:right"><b>Date:</b> '+dmy(x.exp_date)+'</td></tr></table><table style="width:100%;border-collapse:collapse;font-size:13px">'+row('Paid to',esc(x.vendor))+row('Purpose of payment',esc(x.description))+row('Expense category',esc(x.category))+row('Bill number',esc(x.bill_no||'—'))+row('Amount (in figures)','<b>Rs. '+nf(x.amount)+'</b>')+row('Amount (in words)',esc(words(x.amount)))+row('Payment method',esc(x.method)+(x.pay_ref?' – Ref: '+esc(x.pay_ref):''))+row('Remarks',esc(x.remarks||''))+'</table><table style="width:100%;margin-top:30px"><tr>'+ln('Prepared By')+ln('Checked By')+ln('Headmaster / Principal')+ln('Receiver')+'</tr></table><p style="margin-top:34px;font-size:10px;color:#444;text-align:center">Prepared by the school office. Entry of this voucher in DAFTARI is a school record and does not mean departmental approval.</p></div>';
+  }
+  function showVoucher(id){
+    var x=NS.d.ex.filter(function(y){return String(y.id)===id})[0];if(!x)return;NS.vx=x;
+    $('nvwrap').innerHTML='<div class="tb"><b style="padding:0 6px">'+vno(x)+'</b><button type="button" id="nvPrint" class="pri">Print voucher</button><button type="button" id="nvPdf">Download PDF</button><button type="button" id="nvClose">Close</button></div><div class="pagewrap" style="margin-bottom:18px"><div class="paper" style="padding:0;min-height:0">'+voucherHTML(x)+'</div></div>';
+    $('nvwrap').scrollIntoView({behavior:'smooth'});
+  }
+  function pdfPortrait(html,name){if(!window.html2pdf){alert('PDF tool could not load. Use Print and choose Save as PDF.');return}html2pdf().set({margin:0,filename:name+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:'tr'}}).from(html,'string').save()}
+  /* ---- bills & invoices ---- */
+  function nBills(){
+    $('nwork').innerHTML='<div class="tb"><button type="button" class="pri" id="nbNew">+ Create New Bill</button><span class="hintline" style="margin:0 8px">Prepared bills are made by the school office. They are not vendor-issued invoices and are not counted as expenses until a payment is entered.</span></div><div id="nbpanel"></div><form id="uForm" class="formcard" style="margin-bottom:18px" novalidate><h3 style="margin-bottom:12px">Upload bill or invoice</h3><div class="grid g3">'+fld('u_date','Bill date','date',1)+fld('u_vendor','Vendor / shop name','text',1)+fld('u_no','Bill number','text',0)+fld('u_amt','Bill amount (Rs.)','number',1)+'<div class="field"><label for="u_exp">Related expense</label><select id="u_exp"><option value="">Not linked yet</option>'+A(NS.d.ex).map(function(e){return '<option value="'+e.id+'">'+vno(e)+' – '+esc(e.vendor)+' – '+rs(e.amount)+'</option>'}).join('')+'</select></div><div class="field"><label for="u_file">Bill file (PDF, JPG or PNG) *</label><input id="u_file" type="file" accept=".pdf,.jpg,.jpeg,.png"></div></div><button class="btn btn-dark" type="submit">Upload bill</button><div class="msg" id="uMsg" role="status"></div></form><div class="tb"><input id="n_bq" class="tbt" type="search" placeholder="Search bills by date, vendor, bill number or amount"><label class="tl"><input type="checkbox" id="n_sv" style="width:auto"> Show cancelled</label></div><div id="nblist"></div>';
+    $('u_amt').min='0';$('u_amt').step='any';$('u_date').value=today();$('n_bq').value=NS.q;$('n_sv').checked=NS.show;nbList();
+    if(NS.attach)nbAttachPanel();
+  }
+  function nbList(){
+    var q=NS.q.toLowerCase(),M=function(a){return q.split(' ').every(function(w){return !w||a.toLowerCase().indexOf(w)>=0})};
+    var ups=NS.d.up.filter(function(x){return (NS.show||!x.void)&&M(x.bill_date+' '+dmy(x.bill_date)+' '+x.vendor+' '+(x.bill_no||'')+' '+x.amount)}),bis=NS.d.bi.filter(function(x){return (NS.show||!x.void)&&M(x.bill_date+' '+dmy(x.bill_date)+' '+x.vendor+' '+bno(x)+' '+x.total)});
+    var ex=function(id){var e=NS.d.ex.filter(function(y){return y.id===id})[0];return e?vno(e):'<span class="bdg warn">Not linked</span>'};
+    $('nblist').innerHTML='<h3 style="margin:6px 0 8px">Prepared bills register ('+A(bis).length+')</h3>'+(bis.length?'<div class="tblwrap"><table class="tbl"><tr><th>Bill no</th><th>Date</th><th>Vendor</th><th>Category</th><th>Total</th><th>Linked expense</th><th></th></tr>'+bis.map(function(x){return '<tr'+(x.void?' class="vd"':'')+'><td><b>'+bno(x)+'</b>'+vstat(x)+'</td><td>'+dmy(x.bill_date)+'</td><td>'+esc(x.vendor)+'</td><td>'+esc(x.category)+'</td><td><b>'+rs(x.total)+'</b></td><td>'+(x.expense_id?ex(x.expense_id):'<span class="bdg warn">Not paid / not linked</span>')+'</td><td>'+(x.void?'':'<button class="del edit" data-nbview="'+x.id+'">View</button> <button class="del edit" data-nbedit="'+x.id+'">Edit</button> '+(x.expense_id?'':'<button class="del edit" data-nbatt="'+x.id+'">Attach</button> <button class="del edit" data-nbpay="'+x.id+'">Record payment</button> ')+'<button class="del" data-nvoid="bi:'+x.id+'">Cancel</button>')+'</td></tr>'}).join('')+'</table></div>':empty('No prepared bills','Click Create New Bill to prepare one.'))+
+    '<h3 style="margin:22px 0 8px">Uploaded bills & invoices ('+A(ups).length+')</h3>'+(ups.length?'<div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>Vendor</th><th>Bill no</th><th>Amount</th><th>Related expense</th><th>File</th><th></th></tr>'+ups.map(function(x){return '<tr'+(x.void?' class="vd"':'')+'><td>'+dmy(x.bill_date)+vstat(x)+'</td><td>'+esc(x.vendor)+'</td><td>'+esc(x.bill_no)+'</td><td><b>'+rs(x.amount)+'</b></td><td>'+(x.expense_id?ex(x.expense_id):'<span class="bdg warn">Not linked</span>')+'</td><td><button class="del edit" data-nview="up:'+x.id+'">View</button> <button class="del edit" data-ndl="up:'+x.id+'">Download</button></td><td>'+(x.void?'':(x.expense_id?'':'<button class="del edit" data-nlink="'+x.id+'">Link to expense</button> ')+'<button class="del" data-nvoid="up:'+x.id+'">Cancel</button>')+'</td></tr>'}).join('')+'</table></div>':empty('No uploaded bills','Upload a bill using the form above.'));
+  }
+  async function nSaveUp(){
+    var v=function(i){return $(i).value.trim()},f=$('u_file').files[0],amt=Number(v('u_amt'));
+    if(!v('u_date')||!v('u_vendor')||!(amt>0)||!f){show('uMsg','Please fill in date, vendor, amount and choose the bill file.');return}
+    var up=await nUp(f);if(up.err){show('uMsg',up.err);return}
+    var r=await sb.from('nsb_uploads').insert({school:me.school.id,bill_date:v('u_date'),vendor:v('u_vendor'),bill_no:v('u_no')||null,amount:amt,expense_id:v('u_exp')?+v('u_exp'):null,file_path:up.path,file_name:up.name});
+    if(r.error){show('uMsg','Could not save. Please try again.');return}await nReload();toast('Bill uploaded');
+  }
+  function nbAttachPanel(){
+    var b=NS.d.bi.filter(function(y){return y.id===NS.attach})[0],used=A(NS.d.bi).map(function(y){return y.expense_id});
+    var opts=A(NS.d.ex).filter(function(e){return used.indexOf(e.id)<0}).map(function(e){return '<option value="'+e.id+'">'+vno(e)+' – '+esc(e.vendor)+' – '+rs(e.amount)+'</option>'}).join('');
+    $('nbpanel').innerHTML='<div class="formcard" style="margin-bottom:18px"><h3>Attach '+bno(b)+' ('+rs(b.total)+') to an expense</h3><p class="hintline">Only expenses that already have a payment entry are listed. Attaching does not create or change any expense.</p>'+(opts?'<div class="field"><select id="nb_att">'+opts+'</select></div><button class="btn btn-dark" type="button" id="nbAttGo">Attach bill</button> ':'<p>No unlinked expenses available.</p>')+'<button class="btn btn-line" type="button" id="nbAttNo">Close</button></div>';
+  }
+  var UNITO=UNITS;
+  function nbRow(r){r=r||{};return '<tr><td><input class="bi-d" value="'+esc(r.d||'')+'" placeholder="Item description"></td><td><input class="bi-q" type="number" min="0" step="any" value="'+esc(r.q||'')+'"></td><td><select class="bi-u">'+so(UNITO,r.u)+'</select></td><td><input class="bi-r" type="number" min="0" step="any" value="'+esc(r.r||'')+'"></td><td class="bi-a" style="white-space:nowrap">0.00</td><td><button type="button" class="del" data-nbrm>Remove</button></td></tr>'}
+  function nbForm(b){
+    var si=RP.si||{},nn=NS.d.bi.reduce(function(m,y){return Math.max(m,y.bill_no)},0)+1;
+    $('nbpanel').innerHTML='<form id="bForm" class="formcard" style="margin-bottom:18px" novalidate><h3 style="margin-bottom:10px">'+(b?'Edit prepared bill':'Create new bill')+'</h3><div class="icard" style="margin-bottom:14px"><small>School (from School Dashboard)</small><strong>'+esc(si.name||me.school.name)+'</strong><br><small>EMIS: '+esc(si.emis||'not set')+' · Address: '+esc(si.address||'not set')+' · District: '+esc(si.district||'not set')+'</small></div><div class="grid g3"><div class="field"><label for="b_no">Bill number (automatic)</label><input id="b_no" readonly value="'+bno({bill_no:b?b.bill_no:nn})+'"></div>'+fld('b_date','Bill date','date',1)+fld('b_vendor','Vendor / shop name','text',1)+fld('b_vaddr','Vendor address','text',0)+fld('b_vphone','Vendor contact number','tel',0)+'<div class="field"><label for="b_cat">Expense category *</label><select id="b_cat">'+catOpts(b&&b.category)+'</select></div>'+fld('b_ref','Reference number','text',0)+'</div><div class="tblwrap"><table class="tbl" id="bitems"><tr><th>Item description</th><th>Quantity</th><th>Unit</th><th>Rate (Rs.)</th><th>Amount</th><th></th></tr></table></div><button type="button" class="btn btn-line" id="nbAdd" style="margin:10px 0">+ Add item</button><div class="grid g3">'+fld('b_disc','Discount (optional)','number',0)+fld('b_extra','Additional charges (optional)','number',0)+'</div><div class="icard" id="btot" style="margin:12px 0"></div><button class="btn btn-dark" type="submit">Generate / Preview bill</button> <button class="btn btn-primary" type="button" id="nbSave">Save bill</button> <button class="btn btn-line" type="button" id="nbPrint">Print A4 bill</button> <button class="btn btn-line" type="button" id="nbPdf">Download PDF</button> <button class="btn btn-line" type="button" id="nbClose">Close</button><div class="msg" id="bMsg" role="status"></div></form><div id="nbprev"></div>';
+    $('b_disc').min='0';$('b_disc').step='any';$('b_extra').min='0';$('b_extra').step='any';
+    var items=b?b.items:[{}];$('bitems').insertAdjacentHTML('beforeend',items.map(nbRow).join(''));
+    if(b)setv({b_date:b.bill_date,b_vendor:b.vendor,b_vaddr:b.vendor_addr,b_vphone:b.vendor_phone,b_ref:b.ref_no,b_disc:b.discount||'',b_extra:b.extra||''});else $('b_date').value=today();
+    NS.billEdit=b?b.id:null;NS.billSaved=b?b.id:null;nbCalc();$('nbpanel').scrollIntoView({behavior:'smooth'});
+  }
+  function nbGet(){
+    var items=[];document.querySelectorAll('#bitems tr').forEach(function(tr,i){if(!i)return;var d=tr.querySelector('.bi-d').value.trim(),q=Number(tr.querySelector('.bi-q').value),r=Number(tr.querySelector('.bi-r').value);if(d||q||r)items.push({d:d,q:q,u:tr.querySelector('.bi-u').value,r:r,a:r2(q*r)})});
+    var sub=r2(items.reduce(function(s,x){return s+x.a},0)),dis=Number($('b_disc').value)||0,ex=Number($('b_extra').value)||0;
+    return {items:items,subtotal:sub,discount:dis,extra:ex,total:r2(sub-dis+ex),bill_date:$('b_date').value,vendor:$('b_vendor').value.trim(),vendor_addr:$('b_vaddr').value.trim()||null,vendor_phone:$('b_vphone').value.trim()||null,category:$('b_cat').value,ref_no:$('b_ref').value.trim()||null};
+  }
+  function nbCalc(){
+    document.querySelectorAll('#bitems tr').forEach(function(tr,i){if(i)tr.querySelector('.bi-a').textContent=nf(Number(tr.querySelector('.bi-q').value)*Number(tr.querySelector('.bi-r').value))});
+    var b=nbGet();$('btot').innerHTML='Subtotal: <b>'+nf(b.subtotal)+'</b> · Discount: <b>'+nf(b.discount)+'</b> · Additional charges: <b>'+nf(b.extra)+'</b><br><span style="font-size:1.2rem">Grand total: <b>'+rs(b.total)+'</b></span><br><small>'+esc(words(Math.max(b.total,0)))+'</small>';
+  }
+  function nbCheck(b){
+    if(!b.bill_date||!b.vendor||!b.category)return 'Please fill in bill date, vendor and category.';
+    if(!b.items.length||b.items.some(function(x){return !x.d||!(x.q>0)||!(x.r>=0)}))return 'Each item needs a description, a quantity above zero and a rate.';
+    if(b.discount<0||b.extra<0)return 'Discount and charges cannot be negative.';
+    if(b.total<0)return 'The discount is larger than the bill total.';return '';
+  }
+  function billHTML(b){
+    var si=RP.si||{},th='border:1px solid #333;padding:6px;font-size:12px;background:#e8f6ef;text-align:left',td='border:1px solid #333;padding:6px;font-size:12px',sg=function(l){return '<td style="width:33%;padding-top:50px;text-align:center;font-size:11px"><div style="border-top:1px solid #000;margin:0 10px;padding-top:4px">'+l+'</div></td>'};
+    return '<div style="font-family:Arial,sans-serif;color:#000;padding:10mm;box-sizing:border-box"><div style="text-align:center;border-bottom:2px solid #0b3d2e;padding-bottom:8px"><h2 style="margin:0;color:#0b3d2e">'+esc(si.name||me.school.name)+'</h2><p style="margin:3px 0;font-size:12px">EMIS Code: '+esc(si.emis||'—')+' · '+esc(si.address||'')+(si.district?' · District: '+esc(si.district):'')+'</p><h3 style="margin:8px 0 0;letter-spacing:1px">BILL (PREPARED BY SCHOOL OFFICE)</h3><p style="margin:2px 0;font-size:10px;color:#555">System-generated prepared bill. Not an invoice issued by the vendor.</p></div><table style="width:100%;margin:12px 0;font-size:12px"><tr><td style="vertical-align:top"><b>Vendor:</b> '+esc(b.vendor)+'<br>'+esc(b.vendor_addr||'')+'<br>'+(b.vendor_phone?'Contact: '+esc(b.vendor_phone):'')+'</td><td style="text-align:right;vertical-align:top"><b>Bill No:</b> '+esc(b.bill_no_text)+'<br><b>Date:</b> '+dmy(b.bill_date)+'<br><b>Category:</b> '+esc(b.category)+(b.ref_no?'<br><b>Reference:</b> '+esc(b.ref_no):'')+'</td></tr></table><table style="width:100%;border-collapse:collapse"><tr><th style="'+th+'">S.No</th><th style="'+th+'">Item description</th><th style="'+th+'">Qty</th><th style="'+th+'">Unit</th><th style="'+th+'">Rate (Rs.)</th><th style="'+th+';text-align:right">Amount (Rs.)</th></tr>'+b.items.map(function(x,i){return '<tr style="page-break-inside:avoid"><td style="'+td+'">'+(i+1)+'</td><td style="'+td+'">'+esc(x.d)+'</td><td style="'+td+'">'+esc(x.q)+'</td><td style="'+td+'">'+esc(x.u)+'</td><td style="'+td+'">'+nf(x.r)+'</td><td style="'+td+';text-align:right">'+nf(x.a)+'</td></tr>'}).join('')+'<tr><td colspan="5" style="'+td+';text-align:right">Subtotal</td><td style="'+td+';text-align:right">'+nf(b.subtotal)+'</td></tr><tr><td colspan="5" style="'+td+';text-align:right">Discount</td><td style="'+td+';text-align:right">'+nf(b.discount)+'</td></tr><tr><td colspan="5" style="'+td+';text-align:right">Additional charges</td><td style="'+td+';text-align:right">'+nf(b.extra)+'</td></tr><tr style="font-weight:bold;background:#f3f8f5"><td colspan="5" style="'+td+';text-align:right">GRAND TOTAL</td><td style="'+td+';text-align:right">'+nf(b.total)+'</td></tr></table><p style="font-size:12px;margin:10px 0"><b>Amount in words:</b> '+esc(words(b.total))+'</p><table style="width:100%;margin-top:20px;page-break-inside:avoid"><tr>'+sg('Prepared By')+sg('Headmaster / Principal')+sg('Vendor / Receiver')+'</tr></table><p style="margin-top:30px;font-size:10px;color:#444;text-align:center">Prepared bill. It is not a payment record or an approved expense until a payment is separately entered.</p></div>';
+  }
+  async function nbSave(){
+    var b=nbGet(),er=nbCheck(b);if(er){show('bMsg',er);return false}
+    var o={bill_date:b.bill_date,vendor:b.vendor,vendor_addr:b.vendor_addr,vendor_phone:b.vendor_phone,category:b.category,ref_no:b.ref_no,items:b.items,subtotal:b.subtotal,discount:b.discount,extra:b.extra,total:b.total},r;
+    if(NS.billSaved){r=await sb.from('nsb_bills').update(o).eq('id',NS.billSaved)}
+    else for(var t=0;t<3;t++){var n=NS.d.bi.reduce(function(m,y){return Math.max(m,y.bill_no)},0)+1;r=await sb.from('nsb_bills').insert(Object.assign({school:me.school.id,bill_no:n},o)).select('id').single();if(!r.error){NS.billSaved=r.data.id;break}if(r.error.code!=='23505')break;await loadNsb()}
+    if(r.error){show('bMsg','Could not save. Please try again.');return false}
+    await loadNsb();nbList();$('b_no').value=bno(NS.d.bi.filter(function(y){return y.id===NS.billSaved})[0]);show('bMsg','Bill saved. It is not counted as an expense until a payment is entered.');return true;
+  }
+  function nbCur(){var b=nbGet(),s=NS.d.bi.filter(function(y){return y.id===NS.billSaved})[0];b.bill_no_text=s?bno(s):$('b_no').value;return b}
+  function nbPreview(b){$('nbprev').innerHTML='<div class="pagewrap"><div class="paper" style="padding:0;min-height:0">'+billHTML(b)+'</div></div>'}
+  /* ---- cash book ---- */
+  function cashBook(from,to){
+    var d=NS.d,op=Number(d.st.opening_balance||0),ev=[];
+    A(d.fu).forEach(function(x){ev.push({d:x.recv_date,p:'Fund received'+(x.bank?' – '+x.bank:''),ref:x.ref_no||'',r:Number(x.amount),y:0,id:x.id})});
+    A(d.ex).forEach(function(x){ev.push({d:x.exp_date,p:x.description+' – '+x.vendor,ref:vno(x),r:0,y:Number(x.amount),id:x.id})});
+    ev.sort(function(a,b){return a.d.localeCompare(b.d)||(b.r>0)-(a.r>0)||a.id-b.id});
+    var open=op+ev.filter(function(e){return from&&e.d<from}).reduce(function(s,e){return s+e.r-e.y},0),bal=open,rows=[];
+    ev.filter(function(e){return (!from||e.d>=from)&&(!to||e.d<=to)}).forEach(function(e){bal=r2(bal+e.r-e.y);rows.push({d:e.d,p:e.p,ref:e.ref,r:e.r,y:e.y,b:bal})});
+    return {open:r2(open),rows:rows,close:r2(bal),tr:sumA(rows.map(function(x){return {a:x.r}}),'a'),tp:sumA(rows.map(function(x){return {a:x.y}}),'a')};
+  }
+  function cbReport(f){
+    var fy=f.fy,fr=f.from,to=f.to;if(fy&&!fr&&!to){fr=fyRange(fy)[0];to=fyRange(fy)[1]}
+    var c=cashBook(fr,to);
+    return {t:'Cash Book Report',desc:(fr||to)?'Period: '+(dmy(fr)||'start')+' to '+(dmy(to)||'today'):'All dates',land:1,secs:[{head:'',cols:['Date','Particulars','Reference','Received (Rs.)','Paid (Rs.)','Balance (Rs.)'],rows:[['','Opening balance','','','',nf(c.open)]].concat(c.rows.map(function(x){return [dmy(x.d),x.p,x.ref,x.r?nf(x.r):'',x.y?nf(x.y):'',nf(x.b)]})),foot:['','Totals','',nf(c.tr),nf(c.tp),'Closing: '+nf(c.close)]}],empty:!c.rows.length&&!c.open};
+  }
+  function nCash(){
+    $('nwork').innerHTML='<div class="tb"><label class="tl">From <input type="date" id="cb_from"></label><label class="tl">To <input type="date" id="cb_to"></label><button type="button" id="cbClear">Clear</button><button type="button" class="pri" id="rpPrint">Print</button><button type="button" id="rpPdf">PDF</button><button type="button" id="rpCsv">CSV</button></div><div id="cbout"></div>';
+    $('cb_from').value=NS.cb.from;$('cb_to').value=NS.cb.to;nCashDraw();
+  }
+  function nCashDraw(){
+    var c=cashBook(NS.cb.from,NS.cb.to),rep=cbReport({from:NS.cb.from,to:NS.cb.to});RP.rep=rep;
+    $('cbout').innerHTML='<div class="grid g4" style="margin-bottom:14px"><div class="icard"><small>Opening balance</small><strong>'+rs(c.open)+'</strong></div><div class="icard"><small>Funds received</small><strong>'+rs(c.tr)+'</strong></div><div class="icard"><small>Payments / expenses</small><strong>'+rs(c.tp)+'</strong></div><div class="icard"><small>Closing balance</small><strong>'+rs(c.close)+'</strong></div></div>'+(c.rows.length?'<div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>Particulars</th><th>Reference</th><th>Received</th><th>Paid</th><th>Balance</th></tr><tr><td></td><td><b>Opening balance</b></td><td></td><td></td><td></td><td><b>'+rs(c.open)+'</b></td></tr>'+c.rows.map(function(x){return '<tr><td>'+dmy(x.d)+'</td><td style="white-space:normal;min-width:200px">'+esc(x.p)+'</td><td>'+esc(x.ref)+'</td><td>'+(x.r?rs(x.r):'')+'</td><td>'+(x.y?rs(x.y):'')+'</td><td><b>'+rs(x.b)+'</b></td></tr>'}).join('')+'<tr style="font-weight:bold;background:#f3f8f5"><td></td><td>Closing balance</td><td></td><td>'+rs(c.tr)+'</td><td>'+rs(c.tp)+'</td><td>'+rs(c.close)+'</td></tr></table></div>':empty('No transactions found','Funds received and expenses will appear here with the running balance.'));
+  }
+  /* ---- reports ---- */
+  var NRL=[['al','NSB Budget Allocation Report'],['fu','Fund Received Report'],['ex','Expense Register'],['pv','Payment Voucher Register'],['pu','Purchase Register'],['cb','Cash Book Report'],['cat','Expense Category-wise Report'],['ut','NSB Utilization Report'],['fy','Financial Year Summary']];
+  function nRep(){
+    $('nwork').innerHTML='<form id="nrForm" class="formcard" novalidate><div class="grid g3"><div class="field"><label for="nr_sel">Report</label><select id="nr_sel">'+NRL.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>'}).join('')+'</select></div><div class="field"><label for="nr_fy">Financial year</label><select id="nr_fy"><option value="">All years</option>'+so(fyOpts())+'</select></div><div class="field"><label for="nr_cat">Category</label><select id="nr_cat">'+so(A(NS.d.ca).map(function(c){return c.name}),'','All categories')+'</select></div>'+fld('nr_from','Start date','date',0)+fld('nr_to','End date','date',0)+'</div><button class="btn btn-dark" type="submit">Generate report</button></form><div id="rpOut" style="margin-top:20px"></div>';
+  }
+  function nrBuild(k,f){
+    var d=NS.d,ok=function(dt,fy){return (!f.fy||fy===f.fy)&&inR(dt,f.from,f.to)},cat=function(c){return !f.cat||c===f.cat},nm=function(r){return r.map(function(x,i){return [i+1].concat(x)})},S=function(h,c,r,ft){return {head:h,cols:c,rows:r,foot:ft}},desc=[];
+    if(f.fy)desc.push('Financial year: '+f.fy);if(f.cat)desc.push('Category: '+f.cat);if(f.from||f.to)desc.push('Period: '+(dmy(f.from)||'start')+' to '+(dmy(f.to)||'today'));
+    var t=NRL.filter(function(r){return r[0]===k})[0][1],R={t:t,desc:desc.join(' · '),secs:[],land:1};
+    if(k==='al'){var a=A(d.al).filter(function(x){return ok(x.alloc_date,x.fy)}).sort(function(x,y){return x.alloc_date.localeCompare(y.alloc_date)});R.secs=[S('',['S.No','Date','Financial year','Reference no','Amount (Rs.)','Remarks'],nm(a.map(function(x){return [dmy(x.alloc_date),x.fy,x.ref_no,nf(x.amount),x.remarks||'']})),['','Total','','',nf(sumA(a,'amount')),''])]}
+    else if(k==='fu'){var a2=A(d.fu).filter(function(x){return ok(x.recv_date,x.fy)}).sort(function(x,y){return x.recv_date.localeCompare(y.recv_date)});R.secs=[S('',['S.No','Date','Financial year','Reference no','Amount (Rs.)','Bank details','Remarks'],nm(a2.map(function(x){return [dmy(x.recv_date),x.fy,x.ref_no,nf(x.amount),x.bank||'',x.remarks||'']})),['','Total','','',nf(sumA(a2,'amount')),'',''])]}
+    else if(k==='ex'||k==='pv'||k==='cat'){var e=A(d.ex).filter(function(x){return ok(x.exp_date,fyOf(x.exp_date))&&cat(x.category)}).sort(function(x,y){return x.exp_no-y.exp_no}),tot=sumA(e,'amount');
+      if(k==='ex')R.secs=[S('',['S.No','Voucher','Date','Category','Description','Vendor','Bill no','Amount (Rs.)','Method'],nm(e.map(function(x){return [vno(x),dmy(x.exp_date),x.category,x.description,x.vendor,x.bill_no||'',nf(x.amount),x.method]})),['','','','','','','Total',nf(tot),''])];
+      else if(k==='pv')R.secs=[S('',['S.No','Voucher no','Date','Paid to','Purpose','Category','Amount (Rs.)','Method'],nm(e.map(function(x){return [vno(x),dmy(x.exp_date),x.vendor,x.description,x.category,nf(x.amount),x.method]})),['','','','','','Total',nf(tot),''])];
+      else{var cs=uniq(e.map(function(x){return x.category})).sort();R.land=0;R.secs=[S('',['Category','No. of expenses','Total (Rs.)','Share of expenses'],cs.map(function(c){var z=e.filter(function(x){return x.category===c});return [c,z.length,nf(sumA(z,'amount')),(tot?Math.round(sumA(z,'amount')/tot*1000)/10:0)+'%']}),['Total',e.length,nf(tot),tot?'100%':''])]}}
+    else if(k==='pu'){var p=A(d.pu).filter(function(x){return ok(x.buy_date,fyOf(x.buy_date))&&cat(x.category)}).sort(function(x,y){return x.buy_date.localeCompare(y.buy_date)});R.secs=[S('',['S.No','Date','Item','Qty','Unit price','Total (Rs.)','Vendor','Bill no','Category'],nm(p.map(function(x){return [dmy(x.buy_date),x.item,x.qty,nf(x.unit_price),nf(x.total),x.vendor,x.bill_no||'',x.category]})),['','','','','Total',nf(sumA(p,'total')),'','',''])]}
+    else if(k==='cb'){return cbReport(f)}
+    else if(k==='ut'){var c=nCalc(f.fy||'');R.land=0;R.secs=[S('',['Particular','Amount / value'],[['Total allocated budget (Rs.)',nf(c.alloc)],['Opening balance (Rs.)',nf(c.open)],['Total funds received (Rs.)',nf(c.recv)],['Total available funds (Rs.)',nf(c.avail)],['Total expenses entered (Rs.)',nf(c.exp)],['Remaining balance (Rs.)',nf(c.rem)],['Expenses as % of allocated budget',c.alloc?(Math.round(c.exp/c.alloc*1000)/10)+'%':'—'],['Funds received as % of allocated budget',c.alloc?(Math.round(c.recv/c.alloc*1000)/10)+'%':'—']])];R.empty=!c.alloc&&!c.recv&&!c.exp&&!c.open}
+    else{var fys=uniq(d.al.map(function(x){return x.fy}).concat(d.fu.map(function(x){return x.fy}),d.ex.map(function(x){return fyOf(x.exp_date)}))).sort(),T=[0,0,0];R.land=0;R.secs=[S('',['Financial year','Allocated (Rs.)','Received (Rs.)','Expenses (Rs.)','Closing balance (Rs.)','Vouchers'],fys.filter(function(y){return !f.fy||y===f.fy}).map(function(y){var c=nCalc(y);T[0]+=c.alloc;T[1]+=c.recv;T[2]+=c.exp;return [y,nf(c.alloc),nf(c.recv),nf(c.exp),nf(c.rem),c.vouchers]}),['Total',nf(T[0]),nf(T[1]),nf(T[2]),'',''])]}
+    if(R.empty===undefined)R.empty=R.secs.every(function(s){return !s.rows.length});
+    R.secs.forEach(function(s){if(!s.rows.length)s.foot=null});return R;
+  }
+  /* ---- settings ---- */
+  function nSet(){
+    var d=NS.d;
+    $('nwork').innerHTML='<div class="grid g2"><form id="sForm" class="formcard" novalidate><h3 style="margin-bottom:10px">Opening balance</h3><p class="hintline">Balance in hand when you started using DAFTARI. Changes are recorded in the history below.</p>'+fld('s_open','Opening balance (Rs.)','number',1)+'<button class="btn btn-dark" type="submit">Save opening balance</button><div class="msg" id="sMsg" role="status"></div></form><div class="formcard"><h3 style="margin-bottom:10px">Expense categories</h3><p class="hintline">Set these according to the department\'s rules. Categories already used cannot be deleted, only switched off.</p><form id="caForm" style="display:flex;gap:8px;margin-bottom:12px" novalidate><input id="ca_name" placeholder="New category name"><button class="btn btn-dark" type="submit" style="white-space:nowrap">Add</button></form><div class="msg" id="caMsg"></div><div class="tblwrap"><table class="tbl">'+d.ca.map(function(c){return '<tr><td>'+esc(c.name)+'</td><td><span class="bdg '+(c.active?'ok':'mut')+'">'+(c.active?'In use':'Switched off')+'</span></td><td><button class="del edit" data-ntg="'+c.id+'">'+(c.active?'Switch off':'Switch on')+'</button></td></tr>'}).join('')+'</table></div></div></div><h3 style="margin:22px 0 8px">Audit history (latest 100 changes)</h3>'+(d.au.length?'<div class="tblwrap"><table class="tbl"><tr><th>When</th><th>Action</th><th>Record</th><th>Details</th></tr>'+d.au.map(function(a){return '<tr><td>'+new Date(a.logged_at).toLocaleString('en-GB')+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.table_name)+' #'+esc(a.ref)+'</td><td style="white-space:normal;min-width:240px;font-size:.85rem">'+esc(a.detail)+'</td></tr>'}).join('')+'</table></div>':empty('No history yet','Every save, edit and cancellation is recorded here automatically.'));
+    $('s_open').min='0';$('s_open').step='any';$('s_open').value=d.st.opening_balance||0;
+  }
+  /* ---- events ---- */
+  pd.addEventListener('click',async function(e){
+    var t=e.target,x,id=t.id;
+    if(x=t.closest('[data-nt]')){NS.tab=x.dataset.nt;NS.edit={};NS.pre=null;NS.fromBill=null;NS.q='';NS.attach=null;drawNsb()}
+    else if(x=t.closest('[data-ned]')){var p=x.dataset.ned.split(':');NS.edit[p[0]]=+p[1];if(p[0]==='ex'){NS.tab='ex';nEx()}else nCrud(p[0]);window.scrollTo(0,0)}
+    else if(id==='nCancel'){NS.edit={};NS.pre=null;NS.fromBill=null;drawNsb()}
+    else if(x=t.closest('[data-nvoid]')){var q=x.dataset.nvoid.split(':');nVoid(q[0],q[1])}
+    else if(x=t.closest('[data-nview],[data-ndl]')){var s=(x.dataset.nview||x.dataset.ndl).split(':'),r=NS.d[s[0]].filter(function(y){return String(y.id)===s[1]})[0];if(r&&r.file_path)nOpen(r.file_path,!!x.dataset.ndl)}
+    else if(x=t.closest('[data-nvx]')){var u=A(NS.d.up).filter(function(y){return String(y.expense_id)===x.dataset.nvx})[0];if(u)nOpen(u.file_path)}
+    else if(x=t.closest('[data-nvou]'))showVoucher(x.dataset.nvou);
+    else if(id==='nvClose')$('nvwrap').innerHTML='';
+    else if(id==='nvPrint')popup(voucherHTML(NS.vx),vno(NS.vx),'@page{size:A4;margin:0}');
+    else if(id==='nvPdf')pdfPortrait(voucherHTML(NS.vx),vno(NS.vx));
+    else if(id==='cbClear'){NS.cb={from:'',to:''};nCash()}
+    else if(x=t.closest('[data-nlink]')){var u2=NS.d.up.filter(function(y){return String(y.id)===x.dataset.nlink})[0],opt=A(NS.d.ex).filter(function(ee){return !ee.void});var ch=prompt('Type the voucher number to link (for example PV-0001):\n'+opt.slice(0,15).map(function(ee){return vno(ee)+' '+ee.vendor+' '+rs(ee.amount)}).join('\n'));if(!ch)return;var m=opt.filter(function(ee){return vno(ee).toLowerCase()===ch.trim().toLowerCase()})[0];if(!m){alert('Voucher not found.');return}await sb.from('nsb_uploads').update({expense_id:m.id}).eq('id',u2.id);await nReload()}
+    else if(id==='nbNew'){NS.billEdit=null;NS.billSaved=null;nbForm(null)}
+    else if(x=t.closest('[data-nbedit]'))nbForm(NS.d.bi.filter(function(y){return String(y.id)===x.dataset.nbedit})[0]);
+    else if(x=t.closest('[data-nbview]')){var bb=NS.d.bi.filter(function(y){return String(y.id)===x.dataset.nbview})[0];NS.billSaved=bb.id;$('nbpanel').innerHTML='<div class="tb"><b style="padding:0 6px">'+bno(bb)+'</b><button type="button" class="pri" id="nbvPrint">Print A4 bill</button><button type="button" id="nbvPdf">Download PDF</button><button type="button" id="nbvClose">Close</button></div><div id="nbprev"></div>';nbPreview(Object.assign({bill_no_text:bno(bb)},bb));$('nbpanel').scrollIntoView({behavior:'smooth'})}
+    else if(id==='nbvClose')$('nbpanel').innerHTML='';
+    else if(id==='nbvPrint'||id==='nbvPdf'){var b3=NS.d.bi.filter(function(y){return y.id===NS.billSaved})[0],h=billHTML(Object.assign({bill_no_text:bno(b3)},b3));if(id==='nbvPrint')popup(h,bno(b3),'@page{size:A4;margin:0}');else pdfPortrait(h,bno(b3))}
+    else if(id==='nbAdd'){$('bitems').insertAdjacentHTML('beforeend',nbRow());}
+    else if(t.closest('[data-nbrm]')){var tr=t.closest('tr');if(document.querySelectorAll('#bitems tr').length>2){tr.remove();nbCalc()}}
+    else if(id==='nbSave')nbSave();
+    else if(id==='nbClose'){$('nbpanel').innerHTML='';NS.billEdit=null;NS.billSaved=null}
+    else if(id==='nbPrint'||id==='nbPdf'){var b4=nbGet(),er=nbCheck(b4);if(er){show('bMsg',er);return}if(!(await nbSave()))return;b4=nbCur();var h2=billHTML(b4);nbPreview(b4);if(id==='nbPrint')popup(h2,b4.bill_no_text,'@page{size:A4;margin:0}');else pdfPortrait(h2,b4.bill_no_text)}
+    else if(x=t.closest('[data-nbatt]')){NS.attach=+x.dataset.nbatt;nbAttachPanel();$('nbpanel').scrollIntoView({behavior:'smooth'})}
+    else if(id==='nbAttNo'){NS.attach=null;$('nbpanel').innerHTML=''}
+    else if(id==='nbAttGo'){var r2_=await sb.from('nsb_bills').update({expense_id:+$('nb_att').value}).eq('id',NS.attach);NS.attach=null;if(r2_.error)toast('Could not attach');else{await nReload();toast('Bill attached')}}
+    else if(x=t.closest('[data-nbpay]')){var bp=NS.d.bi.filter(function(y){return String(y.id)===x.dataset.nbpay})[0];NS.pre={date:today(),cat:bp.category,desc:'Purchase as per '+bno(bp),vendor:bp.vendor,bill_no:bno(bp),amount:bp.total,fromBill:bno(bp)};NS.fromBill=bp.id;NS.tab='ex';NS.edit={};drawNsb();window.scrollTo(0,0)}
+    else if(x=t.closest('[data-ntg]')){var c=NS.d.ca.filter(function(y){return String(y.id)===x.dataset.ntg})[0];await sb.from('nsb_categories').update({active:!c.active}).eq('id',c.id);await nReload()}
+  });
+  pd.addEventListener('input',function(e){
+    var i=e.target;
+    if(i.id==='n_q'){NS.q=i.value;if(NS.tab==='ex')exList();else nList(NS.tab)}else if(i.id==='n_bq'){NS.q=i.value;nbList()}
+    else if(i.matches&&i.matches('.bi-q,.bi-r,#b_disc,#b_extra'))nbCalc();
+  });
+  pd.addEventListener('change',function(e){
+    var i=e.target;
+    if(i.id==='n_fy'){NS.fy=i.value;nDash()}
+    else if(i.id==='n_sv'){NS.show=i.checked;if(NS.tab==='ex')exList();else if(NS.tab==='bills')nbList();else nList(NS.tab)}
+    else if(i.id==='cb_from'||i.id==='cb_to'){NS.cb={from:$('cb_from').value,to:$('cb_to').value};nCashDraw()}
+  });
+  pd.addEventListener('submit',async function(e){
+    var f=e.target.id;if(['nForm','eForm','uForm','bForm','sForm','caForm','nrForm'].indexOf(f)<0)return;e.preventDefault();
+    if(f==='nForm'){NS.tabk=NS.tab;nSaveCrud()}else if(f==='eForm')nSaveEx();else if(f==='uForm')nSaveUp();
+    else if(f==='bForm'){var b=nbGet(),er=nbCheck(b);if(er){show('bMsg',er);return}b.bill_no_text=$('b_no').value;nbPreview(b);show('bMsg','Preview ready below. Save the bill to keep it in the register.')}
+    else if(f==='sForm'){var v=Number($('s_open').value);if(isNaN(v)||v<0){show('sMsg','Enter zero or a positive amount.');return}var c=nCalc('');if(v+c.recv-c.exp<0){show('sMsg','This would make the balance negative.');return}var r=await sb.from('nsb_settings').upsert({school:me.school.id,opening_balance:v},{onConflict:'school'});if(r.error){show('sMsg','Could not save. Please try again.');return}await nReload();toast('Opening balance saved')}
+    else if(f==='caForm'){var n=$('ca_name').value.trim();if(!n){show('caMsg','Type a category name.');return}if(NS.d.ca.some(function(c){return c.name.toLowerCase()===n.toLowerCase()})){show('caMsg','This category already exists.');return}await sb.from('nsb_categories').insert({school:me.school.id,name:n,active:true});await nReload()}
+    else if(f==='nrForm'){
+      var fl={fy:$('nr_fy').value,cat:$('nr_cat').value,from:$('nr_from').value,to:$('nr_to').value};
+      if(fl.from&&fl.to&&fl.from>fl.to){$('rpOut').innerHTML=empty('Check the dates','Start date must be before the end date.');return}
+      await loadNsb();var rep=nrBuild($('nr_sel').value,fl);RP.rep=rep;
+      $('rpOut').innerHTML=rep.empty?empty('No Records Found','There are no saved records for this report and the selected filters.'):'<div class="tb noprint"><button type="button" class="pri" id="rpPrint">Print report</button><button type="button" id="rpPdf">Download PDF</button><button type="button" id="rpCsv">Export CSV (Excel)</button></div><div class="pagewrap" id="rpPaper"><div class="rpaper">'+rpHTML(rep,'12px')+'</div></div>';
+      if(rep.empty)RP.rep=null;
+    }
+  });
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
     if(r.error){l.textContent='Could not load records. Please try again.';return}
