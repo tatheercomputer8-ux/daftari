@@ -248,6 +248,30 @@ footer p{margin-top:14px;font-size:.98rem}
   .rpaper{box-shadow:none;padding:0}
   .noprint{display:none!important}
 }
+.regpaper{background:#fffdfc;border:2px solid #2b2b2b;padding:14px 16px;font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Segoe UI',Tahoma,serif;min-width:min(100%,980px)}
+.rgwrap{overflow-x:auto;background:#e7efe9;padding:12px;border-radius:10px}
+.rgscroll{overflow-x:auto}
+.rgtitle{text-align:center;border-bottom:2px solid #e2552b;margin-bottom:10px}
+.rgtitle h2{color:#e2552b;font-size:1.7rem;line-height:2}.rgtitle p{font-family:'Source Sans 3',Arial,sans-serif;font-size:.85rem;color:#444;margin:0 auto 6px}
+.rgform{border:1.5px solid #e2552b;color:#e2552b;padding:1px 8px;border-radius:4px}
+.rghead{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 14px;margin-bottom:10px}
+.rgf label{display:block;font-size:.85rem;margin:0 0 2px;line-height:1.9}.rgf label small{font-family:'Source Sans 3',Arial,sans-serif;color:#666;font-size:.72rem}
+.rgf input{border:0;border-bottom:1.5px dotted #333;border-radius:0;background:transparent;padding:4px 2px}.rgf input:focus{box-shadow:none;background:#fff6f4}
+.regt{border-collapse:collapse;width:100%;min-width:900px}
+.regt th{background:#f6c9c3;border:1px solid #2b2b2b;padding:4px 5px;font-size:.8rem;line-height:1.9;color:#222;text-align:center}
+.regt th small{display:block;font-family:'Source Sans 3',Arial,sans-serif;font-size:.66rem;color:#555;line-height:1.2;font-weight:400}
+.regt td{border:1px solid #2b2b2b;padding:0;height:34px;background:#fff}
+.regt td input{border:0;border-radius:0;background:transparent;width:100%;min-width:62px;padding:6px 6px;text-align:center;font-size:.88rem;box-shadow:none}
+.regt td input:focus{background:#fff6f4;outline:2px solid #e2552b;outline-offset:-2px}
+.regt td.rgb{text-align:center;font-weight:700;background:#faf3f2;font-family:'Source Sans 3',Arial,sans-serif;padding:0 8px;white-space:nowrap}.regt td.neg{color:#b91c1c}
+.regt .rgtot td{background:#fbeceb;font-weight:700;text-align:center;padding:6px;font-family:'Source Sans 3',Arial,sans-serif}
+.regt .rgx{border:0;background:transparent;width:38px;min-width:38px}.regt td.rgx{border:0;background:transparent}
+.regt th small,.rgf label small{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.regt th small{display:block}
+.regt td input[data-rf="det"]{min-width:170px}.regt td input[type=date]{min-width:124px;padding-left:2px;padding-right:2px}.regt td input[type=number]{min-width:84px}.regt td input[data-rf="sig"],.regt td input[data-rf="rn"],.regt td input[data-rf="rc"]{min-width:84px}
+.rgsh{display:none}@media(max-width:1500px){.rgsh{display:block}}
+#rgPrintArea{display:none}
+@media print{.rgwrap{background:#fff;padding:0}}
 /* layout polish */
 .appmain{overflow-x:hidden}
 .tabs{flex-wrap:wrap}.tabs button{min-width:max-content}
@@ -1436,8 +1460,8 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     var c=cashBook(fr,to);
     return {t:'Cash Book Report',desc:(fr||to)?'Period: '+(dmy(fr)||'start')+' to '+(dmy(to)||'today'):'All dates',land:1,secs:[{head:'',cols:['Date','Particulars','Reference','Received (Rs.)','Paid (Rs.)','Balance (Rs.)'],rows:[['','Opening balance','','','',nf(c.open)]].concat(c.rows.map(function(x){return [dmy(x.d),x.p,x.ref,x.r?nf(x.r):'',x.y?nf(x.y):'',nf(x.b)]})),foot:['','Totals','',nf(c.tr),nf(c.tp),'Closing: '+nf(c.close)]}],empty:!c.rows.length&&!c.open};
   }
-  function nCash(){
-    $('nwork').innerHTML='<div class="tb"><label class="tl">From <input type="date" id="cb_from"></label><label class="tl">To <input type="date" id="cb_to"></label><button type="button" id="cbClear">Clear</button><button type="button" class="pri" id="rpPrint">Print</button><button type="button" id="rpPdf">PDF</button><button type="button" id="rpCsv">CSV</button></div><div id="cbout"></div>';
+  function nCashSum(){
+    $('cbwork').innerHTML='<div class="tb"><label class="tl">From <input type="date" id="cb_from"></label><label class="tl">To <input type="date" id="cb_to"></label><button type="button" id="cbClear">Clear</button><button type="button" class="pri" id="rpPrint">Print</button><button type="button" id="rpPdf">PDF</button><button type="button" id="rpCsv">CSV</button></div><div id="cbout"></div>';
     $('cb_from').value=NS.cb.from;$('cb_to').value=NS.cb.to;nCashDraw();
   }
   function nCashDraw(){
@@ -1475,7 +1499,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
   /* ---- events ---- */
   pd.addEventListener('click',async function(e){
     var t=e.target,x,id=t.id;
-    if(x=t.closest('[data-nt]')){NS.tab=x.dataset.nt;NS.edit={};NS.pre=null;NS.fromBill=null;NS.q='';NS.attach=null;drawNsb()}
+    if(x=t.closest('[data-nt]')){if(RGR.dirty&&!confirm('You have unsaved register changes. Leave without saving?'))return;RGR.dirty=false;NS.tab=x.dataset.nt;NS.edit={};NS.pre=null;NS.fromBill=null;NS.q='';NS.attach=null;drawNsb()}
     else if(x=t.closest('[data-ned]')){var p=x.dataset.ned.split(':');NS.edit[p[0]]=+p[1];if(p[0]==='ex'){NS.tab='ex';nEx()}else nCrud(p[0]);window.scrollTo(0,0)}
     else if(id==='nCancel'){NS.edit={};NS.pre=null;NS.fromBill=null;drawNsb()}
     else if(x=t.closest('[data-nvoid]')){var q=x.dataset.nvoid.split(':');nVoid(q[0],q[1])}
@@ -1485,7 +1509,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     else if(id==='nvClose')$('nvwrap').innerHTML='';
     else if(id==='nvPrint')popup(voucherHTML(NS.vx),vno(NS.vx),'@page{size:A4;margin:0}');
     else if(id==='nvPdf')pdfPortrait(voucherHTML(NS.vx),vno(NS.vx));
-    else if(id==='cbClear'){NS.cb={from:'',to:''};nCash()}
+    else if(id==='cbClear'){NS.cb={from:'',to:''};nCashSum()}
     else if(x=t.closest('[data-nlink]')){var u2=NS.d.up.filter(function(y){return String(y.id)===x.dataset.nlink})[0],opt=A(NS.d.ex).filter(function(ee){return !ee.void});var ch=prompt('Type the voucher number to link (for example PV-0001):\n'+opt.slice(0,15).map(function(ee){return vno(ee)+' '+ee.vendor+' '+rs(ee.amount)}).join('\n'));if(!ch)return;var m=opt.filter(function(ee){return vno(ee).toLowerCase()===ch.trim().toLowerCase()})[0];if(!m){alert('Voucher not found.');return}await sb.from('nsb_uploads').update({expense_id:m.id}).eq('id',u2.id);await nReload()}
     else if(id==='nbNew'){NS.billEdit=null;NS.billSaved=null;nbForm(null)}
     else if(x=t.closest('[data-nbedit]'))nbForm(NS.d.bi.filter(function(y){return String(y.id)===x.dataset.nbedit})[0]);
@@ -1528,6 +1552,146 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
       if(rep.empty)RP.rep=null;
     }
   });
+/* ---- Cash Book registers: Income (آمدن) and Expenditure (اخراجات) ---- */
+  var RGR={sub:'inc',pages:null,cur:null,dirty:false,err:false,f:{m:'',d:'',q:''},month:{inc:'',exp:''}};
+  var RGT={inc:['کیش بک – آمدن','Cash Book – Income Register'],exp:['سکول کونسل – اخراجات','School Council – Expenditure Register']};
+  var RGF="'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Urdu Typesetting','Segoe UI',Tahoma,Arial,sans-serif";
+  function mlabel(m){return new Date(m+'-01T00:00:00').toLocaleString('en-GB',{month:'long',year:'numeric'})}
+  async function loadRegs(){var r=await sb.from('nsb_registers').select('*').order('month',{ascending:false});RGR.err=!!r.error;RGR.pages=r.error?[]:r.data;return !r.error}
+  function rgBlank(k,n){return k==='inc'?{s:String(n),d:'',det:'',amt:'',sig:''}:{s:String(n),d:'',rc:'',det:'',wd:'',pay:'',rn:'',rd:'',sig:''}}
+  function rgUsed(r){return Object.keys(r).some(function(f){return f!=='s'&&String(r[f]==null?'':r[f]).trim()!==''})}
+  function rgFind(k,m){return RGR.pages.filter(function(p){return p.kind===k&&p.month===m})[0]}
+  function rgCalc(k,pg){
+    var bal=Number(pg.opening)||0,t1=0,t2=0,out=[],neg=-1;
+    pg.rows.forEach(function(r,i){
+      if(!rgUsed(r)){out.push(null);return}
+      if(k==='inc'){var a=Number(r.amt)||0;bal=r2(bal+a);t1+=a}else{var w=Number(r.wd)||0,p=Number(r.pay)||0;bal=r2(bal+w-p);t1+=w;t2+=p}
+      out.push(bal);if(bal<0&&neg<0)neg=i;
+    });
+    return {bal:out,close:bal,t1:r2(t1),t2:r2(t2),neg:neg};
+  }
+  function rgLoadPage(k,m){
+    var p=rgFind(k,m),si=RP.si||{},c;
+    if(p)c={id:p.id,kind:k,month:m,header:Object.assign({},p.header),opening:Number(p.opening),note:'',rows:JSON.parse(JSON.stringify(p.rows))};
+    else{
+      var prev=RGR.pages.filter(function(x){return x.kind===k&&x.month<m}).sort(function(a,b){return b.month.localeCompare(a.month)})[0],op=0,note='';
+      if(prev){op=rgCalc(k,prev).close;note='Opening balance carried forward from '+mlabel(prev.month)+'. You can change it.'}
+      c={id:null,kind:k,month:m,header:{sn:si.name||me.school.name,emis:si.emis||'',tehsil:si.tehsil||'',district:si.district||'',bank_title:'',bank_no:''},opening:op,note:note,rows:[]};
+    }
+    while(c.rows.length<20)c.rows.push(rgBlank(k,c.rows.length+1));
+    RGR.cur=c;RGR.dirty=false;
+  }
+  function th(u,e,x){return '<th'+(x||'')+'>'+u+'<small>'+e+'</small></th>'}
+  function rgHead(k){
+    return k==='inc'?'<tr>'+th('نمبر شمار','Serial No.',' rowspan="2"')+th('تاریخ','Date',' rowspan="2"')+th('تفصیل آمدن','Income details',' rowspan="2"')+th('آمدن','Income')+th('میزان','Total / Balance',' rowspan="2"')+th('دستخط ہیڈ ٹیچر / چیئرمین سکول کونسل','Head Teacher / School Council signature',' rowspan="2"')+'<th class="rgx" rowspan="2"></th></tr><tr>'+th('رقم (نقد / چیک)','Amount (cash / cheque)')+'</tr>'
+    :'<tr>'+th('نمبر شمار','Serial No.',' rowspan="2"')+th('تاریخ','Date',' rowspan="2"')+th('رسید نمبر','Receipt No.',' rowspan="2"')+th('تفصیل اخراجات','Expenditure details',' rowspan="2"')+th('اخراجات','Expenditure',' colspan="2"')+th('میزان','Balance / Total',' rowspan="2"')+th('سکول کونسل کی قرارداد نمبر','School Council resolution no.',' rowspan="2"')+th('قرارداد کی تاریخ','Resolution date',' rowspan="2"')+th('دستخط چیئرمین / ہیڈ ٹیچر','Chairman / Head Teacher signature',' rowspan="2"')+'<th class="rgx" rowspan="2"></th></tr><tr>'+th('بنک سے نکلوائی گئی رقم','Amount withdrawn from bank')+th('ادائیگی','Payment amount')+'</tr>';
+  }
+  function rgIn(i,f,v,t){return '<td><input data-ri="'+i+'" data-rf="'+f+'" type="'+(t||'text')+'" dir="auto" value="'+esc(v)+'"'+(t==='number'?' min="0" step="any"':'')+'></td>'}
+  function rgRow(k,r,i){
+    return '<tr>'+rgIn(i,'s',r.s)+rgIn(i,'d',r.d,'date')+(k==='exp'?rgIn(i,'rc',r.rc):'')+rgIn(i,'det',r.det)+(k==='inc'?rgIn(i,'amt',r.amt,'number'):rgIn(i,'wd',r.wd,'number')+rgIn(i,'pay',r.pay,'number'))+'<td class="rgb" data-rbal="'+i+'"></td>'+(k==='exp'?rgIn(i,'rn',r.rn)+rgIn(i,'rd',r.rd,'date'):'')+rgIn(i,'sig',r.sig)+'<td class="rgx"><button type="button" class="del" data-rgdel="'+i+'" title="Delete row">✕</button></td></tr>';
+  }
+  function rgBody(){
+    var c=RGR.cur,k=c.kind;
+    $('rgbody').innerHTML=c.rows.map(function(r,i){return rgRow(k,r,i)}).join('')+'<tr class="rgtot"><td colspan="'+(k==='inc'?3:4)+'">کل میزان <small>Total</small></td>'+(k==='inc'?'<td id="rg_t1"></td>':'<td id="rg_t1"></td><td id="rg_t2"></td>')+'<td id="rg_cl"></td><td colspan="'+(k==='inc'?1:3)+'"></td><td class="rgx"></td></tr>';
+    rgRefresh();
+  }
+  function rgRefresh(){
+    var c=RGR.cur,k=c.kind,x=rgCalc(k,c);
+    document.querySelectorAll('[data-rbal]').forEach(function(td){var b=x.bal[+td.dataset.rbal];td.textContent=b==null?'':nf(b);td.classList.toggle('neg',b!=null&&b<0)});
+    $('rg_t1').textContent=nf(x.t1);if(k==='exp')$('rg_t2').textContent=nf(x.t2);$('rg_cl').textContent=nf(x.close);
+    $('rgwarn').textContent=x.neg>=0?'The balance becomes negative at row '+(x.neg+1)+'. Check the amounts or the opening balance before saving.':'';
+  }
+  function rgDraw(k){
+    var m=RGR.month[k]||(RGR.month[k]=today().slice(0,7));
+    if(!RGR.cur||RGR.cur.kind!==k||RGR.cur.month!==m)rgLoadPage(k,m);
+    var c=RGR.cur,h=c.header,inc=k==='inc',f=function(key,ur,en,t){return '<div class="rgf"><label>'+ur+' <small>'+en+'</small></label><input data-rh="'+key+'" dir="auto" value="'+esc(h[key])+'"></div>'};
+    $('cbwork').innerHTML='<div class="tb"><label class="tl">Month <input type="month" id="rg_month" value="'+m+'"></label><button type="button" class="pri" id="rgSave">Save page</button><button type="button" id="rgAdd">+ Add row</button><button type="button" id="rgPrint">Print A4</button><button type="button" id="rgPdf">Download PDF</button><span id="rgState" class="hintline" style="margin:0 8px">'+(c.id?'Saved page':'New page – not saved yet')+'</span></div><div class="msg" id="rgMsg" role="status"></div><div class="rgwrap"><div class="regpaper" dir="rtl"><div class="rgtitle"><h2>'+RGT[k][0]+'</h2><p>'+RGT[k][1]+(inc?'':' · <span class="rgform">فارم نمبر 8</span>')+'</p></div><div class="rghead">'+f('sn','سکول کا نام','School name')+f('emis','ایمس کوڈ','EMIS code')+(inc?f('tehsil','تحصیل','Tehsil')+f('district','ضلع','District'):f('bank_title','سکول کونسل کا بنک اکاؤنٹ ٹائٹل','School Council bank account title')+f('bank_no','بنک اکاؤنٹ نمبر','Bank account number'))+'<div class="rgf"><label>ماہ اور سال <small>Month and year</small></label><input readonly value="'+mlabel(m)+'" dir="auto"></div><div class="rgf"><label>گزشتہ سے منتقل شدہ میزان <small>Opening balance (Rs.)</small></label><input id="rg_open" type="number" min="0" step="any" value="'+(c.opening||0)+'"></div></div>'+(c.note?'<p class="hintline" dir="ltr">'+esc(c.note)+'</p>':'')+'<p class="hintline rgsh" dir="ltr">Scroll sideways to see every column of the register.</p><div class="rgscroll"><table class="regt"><thead>'+rgHead(k)+'</thead><tbody id="rgbody"></tbody></table></div><p class="hintline" dir="ltr" id="rgwarn" style="color:#b91c1c;font-weight:600"></p><p class="hintline" dir="ltr">'+(inc?'Total = opening balance + the amounts entered, row by row.':'Balance = previous balance + amount withdrawn from bank − payment amount. Rows entered here are a record of the register only; they do not create NSB expenses or vouchers.')+'</p></div></div><div class="tb" style="margin-top:16px"><b style="padding:0 6px">Search saved records</b><label class="tl">Month <input type="month" id="rg_fm"></label><label class="tl">Date <input type="date" id="rg_fd"></label><input id="rg_fq" class="tbt" type="search" placeholder="Search details, receipt or resolution number"><button type="button" id="rgFClear">Clear</button></div><div id="rgres"></div><div id="rgpages"></div>';
+    $('rg_fm').value=RGR.f.m;$('rg_fd').value=RGR.f.d;$('rg_fq').value=RGR.f.q;rgBody();rgSearch();rgPagesList();
+  }
+  function rgPageTotals(k,p){var c=rgCalc(k,p);return c}
+  function rgPagesList(){
+    var k=RGR.sub,a=RGR.pages.filter(function(p){return p.kind===k&&(!RGR.f.m||p.month===RGR.f.m)});
+    $('rgpages').innerHTML='<h3 style="margin:16px 0 8px">Saved '+(k==='inc'?'income':'expenditure')+' register pages</h3>'+(a.length?'<div class="tblwrap"><table class="tbl"><tr><th>Month</th><th>Entries</th><th>'+(k==='inc'?'Total income':'Withdrawn / Paid')+'</th><th>Closing balance</th><th></th></tr>'+a.map(function(p){var x=rgCalc(k,p);return '<tr><td><b>'+mlabel(p.month)+'</b></td><td>'+p.rows.filter(rgUsed).length+'</td><td>'+(k==='inc'?rs(x.t1):rs(x.t1)+' / '+rs(x.t2))+'</td><td>'+rs(x.close)+'</td><td><button class="del edit" data-rgopen="'+p.month+'">Open / edit</button></td></tr>'}).join('')+'</table></div>':empty('No saved pages','Fill in a page above and press Save page.'));
+  }
+  function rgSearch(){
+    var f=RGR.f,k=RGR.sub,el=$('rgres');if(!el)return;
+    if(!f.m&&!f.d&&!f.q){el.innerHTML='';return}
+    var q=f.q.toLowerCase(),hits=[];
+    RGR.pages.filter(function(p){return p.kind===k&&(!f.m||p.month===f.m)}).forEach(function(p){p.rows.forEach(function(r){
+      if(!rgUsed(r))return;if(f.d&&r.d!==f.d)return;
+      if(q&&[r.det,r.rc,r.rn,r.s].join(' ').toLowerCase().indexOf(q)<0)return;hits.push({m:p.month,r:r})})});
+    el.innerHTML=hits.length?'<div class="tblwrap"><table class="tbl"><tr><th>Month</th><th>Date</th>'+(k==='exp'?'<th>Receipt no</th>':'')+'<th>Details</th><th>'+(k==='inc'?'Amount':'Withdrawn')+'</th>'+(k==='exp'?'<th>Payment</th>':'')+'<th></th></tr>'+hits.map(function(h){var r=h.r;return '<tr><td>'+mlabel(h.m)+'</td><td>'+dmy(r.d)+'</td>'+(k==='exp'?'<td>'+esc(r.rc)+'</td>':'')+'<td style="white-space:normal;min-width:180px">'+esc(r.det)+'</td><td>'+(k==='inc'?(r.amt===''?'':rs(r.amt)):(r.wd===''?'':rs(r.wd)))+'</td>'+(k==='exp'?'<td>'+(r.pay===''?'':rs(r.pay))+'</td>':'')+'<td><button class="del edit" data-rgopen="'+h.m+'">Open page</button></td></tr>'}).join('')+'</table></div>':empty('No records found','No saved entry matches this month, date or text.');
+  }
+  function rgPrintHTML(k,c){
+    var x=rgCalc(k,c),inc=k==='inc',h=c.header||{},H='border:1px solid #222;background:#f6c9c3;padding:3px;font-size:10px;text-align:center;line-height:1.7',D='border:1px solid #222;height:22px;padding:2px 4px;font-size:10.5px;text-align:center',T=function(u,e,a){return '<th style="'+H+'"'+(a||'')+'>'+u+'<div style="font:8px Arial,sans-serif;color:#444">'+e+'</div></th>'};
+    var head=inc?'<tr>'+T('نمبر شمار','Serial No.',' rowspan="2"')+T('تاریخ','Date',' rowspan="2"')+T('تفصیل آمدن','Income details',' rowspan="2"')+T('آمدن','Income')+T('میزان','Total / Balance',' rowspan="2"')+T('دستخط ہیڈ ٹیچر / چیئرمین سکول کونسل','Head Teacher / School Council signature',' rowspan="2"')+'</tr><tr>'+T('رقم (نقد / چیک)','Amount (cash / cheque)')+'</tr>'
+      :'<tr>'+T('نمبر شمار','Serial No.',' rowspan="2"')+T('تاریخ','Date',' rowspan="2"')+T('رسید نمبر','Receipt No.',' rowspan="2"')+T('تفصیل اخراجات','Expenditure details',' rowspan="2"')+T('اخراجات','Expenditure',' colspan="2"')+T('میزان','Balance / Total',' rowspan="2"')+T('سکول کونسل کی قرارداد نمبر','Resolution no.',' rowspan="2"')+T('قرارداد کی تاریخ','Resolution date',' rowspan="2"')+T('دستخط چیئرمین / ہیڈ ٹیچر','Chairman / Head Teacher signature',' rowspan="2"')+'</tr><tr>'+T('بنک سے نکلوائی گئی رقم','Withdrawn from bank')+T('ادائیگی','Payment')+'</tr>';
+    var n=function(v){return v===''||v==null?'':nf(v)},td=function(v,s){return '<td style="'+D+(s||'')+'">'+esc(v)+'</td>'};
+    var rows=c.rows.map(function(r,i){var b=x.bal[i];return '<tr>'+td(r.s)+td(dmy(r.d))+(inc?td(r.det,';text-align:right')+td(n(r.amt)):td(r.rc)+td(r.det,';text-align:right')+td(n(r.wd))+td(n(r.pay)))+td(b==null?'':nf(b))+(inc?'':td(r.rn)+td(dmy(r.rd)))+td(r.sig)+'</tr>'}).join('');
+    var tot='<tr style="font-weight:bold;background:#fbeceb"><td colspan="'+(inc?3:4)+'" style="'+D+'">کل میزان / Total</td>'+td(nf(x.t1))+(inc?'':td(nf(x.t2)))+td(nf(x.close))+'<td colspan="'+(inc?1:3)+'" style="'+D+'"></td></tr>';
+    var hd=function(u,e,v){return '<td style="padding:3px 8px;font-size:12px"><b>'+u+'</b> <span style="font:9px Arial,sans-serif;color:#555">'+e+'</span>: '+esc(v)+'</td>'};
+    return '<div dir="rtl" style="font-family:'+RGF+';color:#000"><div style="text-align:center;border-bottom:2px solid #e2552b;margin-bottom:6px"><h2 style="margin:0;color:#e2552b;font-size:24px;line-height:2">'+RGT[k][0]+'</h2><div style="font:11px Arial,sans-serif">'+RGT[k][1]+(inc?'':' · Form No. 8')+'</div></div><table style="width:100%;border-collapse:collapse"><tr>'+hd('سکول کا نام','School',h.sn||'')+hd('ایمس کوڈ','EMIS',h.emis||'')+(inc?hd('تحصیل','Tehsil',h.tehsil||'')+hd('ضلع','District',h.district||''):hd('بنک اکاؤنٹ ٹائٹل','Account title',h.bank_title||'')+hd('اکاؤنٹ نمبر','Account no.',h.bank_no||''))+'</tr><tr>'+hd('ماہ / سال','Month / year',mlabel(c.month))+hd('گزشتہ سے منتقل شدہ میزان','Opening balance',nf(c.opening))+'<td></td><td></td></tr></table><table style="width:100%;border-collapse:collapse;margin-top:6px"><thead>'+head+'</thead><tbody>'+rows+tot+'</tbody></table><p dir="ltr" style="font:9px Arial,sans-serif;color:#444;margin-top:6px">'+(inc?'Total = opening balance + amounts entered, row by row.':'Balance = previous balance + amount withdrawn from bank − payment amount.')+' Printed from DAFTARI on '+new Date().toLocaleDateString('en-GB')+'.</p></div>';
+  }
+  function rgPrintClean(){var a=$('rgPrintArea'),st=$('rgPrintStyle');if(a)a.innerHTML='';if(st)st.remove()}
+  function rgPrintNow(html){
+    rgPrintClean();var a=$('rgPrintArea');if(!a){a=document.createElement('div');a.id='rgPrintArea';document.body.appendChild(a)}
+    a.innerHTML=html;var st=document.createElement('style');st.id='rgPrintStyle';
+    st.textContent='@media print{@page{size:A4 landscape;margin:8mm}body>*:not(#rgPrintArea){display:none!important}#rgPrintArea{display:block!important}#rgPrintArea tr{page-break-inside:avoid}#rgPrintArea thead{display:table-header-group}}';
+    document.head.appendChild(st);
+    var done=function(){window.removeEventListener('afterprint',done);rgPrintClean()};window.addEventListener('afterprint',done);
+    window.print();
+  }
+  async function rgSave(){
+    var c=RGR.cur,k=c.kind,x=rgCalc(k,c);
+    if(!c.month){show('rgMsg','Choose a month first.');return}
+    if(!(Number(c.opening)>=0)){show('rgMsg','The opening balance cannot be negative.');return}
+    if(x.neg>=0){show('rgMsg','The balance becomes negative at row '+(x.neg+1)+'. Check the amounts or the opening balance.');return}
+    var last=-1;c.rows.forEach(function(r,i){if(rgUsed(r))last=i});if(last<0){show('rgMsg','There is nothing to save yet. Enter at least one row.');return}
+    var o={header:c.header,opening:Number(c.opening)||0,rows:c.rows.slice(0,last+1)},r;
+    if(c.id)r=await sb.from('nsb_registers').update(o).eq('id',c.id);
+    else{r=await sb.from('nsb_registers').insert(Object.assign({school:me.school.id,kind:k,month:c.month},o)).select('id').single();if(!r.error)c.id=r.data.id}
+    if(r.error){show('rgMsg',r.error.code==='23505'?'A page for this month already exists. Reload the page.':'Could not save. Please try again.');return}
+    await loadRegs();RGR.dirty=false;var m=$('rgMsg');m.classList.remove('show');$('rgState').textContent='Saved page';rgPagesList();rgSearch();toast('Register page saved');
+  }
+  function rgSwitch(k,m){
+    if(RGR.dirty&&!confirm('You have unsaved changes on this page. Leave without saving?'))return false;
+    RGR.month[k]=m||RGR.month[k];RGR.cur=null;RGR.dirty=false;rgDraw(k);return true;
+  }
+  function cbShow(s){
+    NS.cbSub=s;document.querySelectorAll('[data-cbs]').forEach(function(b){b.classList.toggle('on',b.dataset.cbs===s)});
+    if(s==='sum'){nCashSum();return}
+    RGR.sub=s;$('cbwork').textContent='Loading…';
+    loadRegs().then(function(ok){if(NS.cbSub!==s)return;if(!ok){$('cbwork').innerHTML=empty('One more setup step needed','Run nsb-registers.sql in the Supabase SQL Editor, then refresh this page.');return}if(RGR.cur&&RGR.cur.kind!==s)RGR.cur=null;rgDraw(s)});
+  }
+  function nCash(){
+    if(RGR.dirty&&RGR.cur&&!confirm('You have unsaved register changes. Leave without saving?')){return}
+    $('nwork').innerHTML='<div class="tabs" id="cbsub"><button data-cbs="inc">آمدن · Income Register</button><button data-cbs="exp">اخراجات · Expenditure Register</button><button data-cbs="sum">Cash Book Summary (from NSB records)</button></div><div id="cbwork"></div>';
+    RGR.cur=null;RGR.dirty=false;cbShow(NS.cbSub||'inc');
+  }
+  pd.addEventListener('click',async function(e){
+    var t=e.target,x,id=t.id;
+    if(x=t.closest('[data-cbs]')){if(RGR.dirty&&!confirm('You have unsaved changes on this page. Leave without saving?'))return;RGR.dirty=false;RGR.cur=null;cbShow(x.dataset.cbs)}
+    else if(id==='rgAdd'){var c=RGR.cur,n=c.rows.reduce(function(m,r){return Math.max(m,parseInt(r.s)||0)},0)+1;c.rows.push(rgBlank(c.kind,Math.max(n,c.rows.length+1)));RGR.dirty=true;rgBody();$('rgbody').lastElementChild.previousElementSibling.querySelector('input').focus()}
+    else if(x=t.closest('[data-rgdel]')){var c2=RGR.cur,i=+x.dataset.rgdel,r=c2.rows[i];if(rgUsed(r)&&!confirm('Delete this row and its entries?'))return;var auto=c2.rows.map(function(q,j){return q.s===String(j+1)});c2.rows.splice(i,1);auto.splice(i,1);c2.rows.forEach(function(q,j){if(auto[j])q.s=String(j+1)});if(!c2.rows.length)c2.rows.push(rgBlank(c2.kind,1));RGR.dirty=true;rgBody()}
+    else if(id==='rgSave')rgSave();
+    else if(id==='rgPrint')rgPrintNow(rgPrintHTML(RGR.cur.kind,RGR.cur));
+    else if(id==='rgPdf'){if(!window.html2pdf){alert('PDF tool could not load. Use Print A4 and choose Save as PDF.');return}var c3=RGR.cur;html2pdf().set({margin:8,filename:(c3.kind==='inc'?'income-register-':'expenditure-register-')+c3.month+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},pagebreak:{mode:['css','legacy'],avoid:'tr'}}).from(rgPrintHTML(c3.kind,c3),'string').save()}
+    else if(x=t.closest('[data-rgopen]')){rgSwitch(RGR.sub,x.dataset.rgopen);window.scrollTo(0,0)}
+    else if(id==='rgFClear'){RGR.f={m:'',d:'',q:''};$('rg_fm').value='';$('rg_fd').value='';$('rg_fq').value='';rgSearch();rgPagesList()}
+  });
+  pd.addEventListener('input',function(e){
+    var i=e.target,c=RGR.cur;if(!c||!i.matches)return;
+    if(i.matches('[data-rf]')){c.rows[+i.dataset.ri][i.dataset.rf]=i.value;RGR.dirty=true;rgRefresh();$('rgState').textContent='Unsaved changes'}
+    else if(i.matches('[data-rh]')){c.header[i.dataset.rh]=i.value;RGR.dirty=true;$('rgState').textContent='Unsaved changes'}
+    else if(i.id==='rg_open'){c.opening=i.value===''?0:Number(i.value);c.note='';RGR.dirty=true;rgRefresh();$('rgState').textContent='Unsaved changes'}
+    else if(i.id==='rg_fq'){RGR.f.q=i.value;rgSearch()}
+  });
+  pd.addEventListener('change',function(e){
+    var i=e.target;
+    if(i.id==='rg_month'&&i.value){if(!rgSwitch(RGR.sub,i.value))i.value=RGR.cur.month}
+    else if(i.id==='rg_fm'){RGR.f.m=i.value;rgSearch();rgPagesList()}else if(i.id==='rg_fd'){RGR.f.d=i.value;rgSearch()}
+  });
+  window.addEventListener('beforeunload',function(e){if(RGR.dirty){e.preventDefault();e.returnValue=''}});
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
     if(r.error){l.textContent='Could not load records. Please try again.';return}
