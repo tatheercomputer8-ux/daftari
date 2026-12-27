@@ -272,6 +272,30 @@ footer p{margin-top:14px;font-size:.98rem}
 .rgsh{display:none}@media(max-width:1500px){.rgsh{display:block}}
 #rgPrintArea{display:none}
 @media print{.rgwrap{background:#fff;padding:0}}
+:root{--cmf:'JNN Uploaded','Jameel Noori Nastaleeq','Jameel Noori Nastaleeq Kasheeda','Noto Nastaliq Urdu','Urdu Typesetting',serif;--cml:28px}
+.cmscroll{overflow-x:auto;background:#e7efe9;padding:14px;border-radius:10px}
+.cmpaper{position:relative;direction:rtl;background:#f2e0e2;color:#1b1b1b;font-family:var(--cmf);font-size:15px;line-height:1.9;width:100%;min-width:640px;max-width:794px;margin:0 auto;box-sizing:border-box;padding:12mm 12mm 10mm;border:1px solid #c8a5a9;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cmpaper *{box-sizing:border-box}
+.cmprint{background:#fff;border:0;box-shadow:none;width:210mm;max-width:none;min-width:0;height:296mm;margin:0;overflow:hidden}
+.cmnum{position:absolute;left:12mm;top:9mm;border:1.5px solid #222;padding:0 12px;color:#d94a22;font-weight:700;font-size:16px;line-height:1.9;direction:rtl}
+.cmtitle{text-align:center;margin:2mm 0 4mm}
+.cmtitle span{display:inline-block;color:#d94a22;font-size:25px;font-weight:700;line-height:2;border-bottom:2.5px solid #d94a22;padding:0 18px}
+.cmrow{display:flex;align-items:flex-end;gap:6px;margin-bottom:3px}
+.cmlab{color:#d94a22;font-size:14.5px;white-space:nowrap;line-height:var(--cml)}
+.cmgap{height:20px}.cmgap2{height:26px}
+.cmin{display:block;flex:1;min-width:0;width:auto;height:var(--cml);border:0;border-bottom:2px dotted #333;border-radius:0;background:transparent;box-shadow:none;font:inherit;font-size:14.5px;line-height:var(--cml);color:#111;padding:0 4px}
+.cmta{display:block;width:100%;border:0;border-radius:0;box-shadow:none;resize:none;overflow:hidden;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='28'%3E%3Crect x='0' y='25.4' width='2' height='1.7' fill='%23333'/%3E%3C/svg%3E") repeat;font:inherit;font-size:14.5px;line-height:var(--cml);padding:0 4px;color:#111}
+.cmin,.cmta,.cmcell{min-height:0;margin:0}
+.cmin:focus,.cmta:focus,.cmcell:focus{outline:2px solid #e2582a;outline-offset:1px;background-color:rgba(255,255,255,.55);box-shadow:none}
+.cmst{white-space:pre-wrap;overflow:hidden;word-break:break-word}.cmin.cmst{white-space:nowrap}
+.cmt2{text-align:right;margin:0 0 3mm}
+.cmt2 span{display:inline-block;color:#d94a22;font-size:23px;font-weight:700;line-height:2;border-bottom:3px solid #d94a22;padding:0 4px 0 34px}
+.cmtab{width:100%;table-layout:fixed;border-collapse:collapse;border:1.8px solid #222}
+.cmtab th{background:#e2582a;color:#2a0c06;font-weight:700;font-size:14px;line-height:1.7;height:36px;padding:2px 4px;border:1.5px solid #222;text-align:center}
+.cmtab td{border:1.5px solid #222;height:70px;padding:0;vertical-align:top}
+.cmcell{display:block;width:100%;height:69px;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;font:inherit;font-size:14.5px;line-height:1.7;padding:4px 7px;color:#111;overflow:hidden}
+.cmcell.cmc{text-align:center}
+#cmPrintArea{display:none}
 /* layout polish */
 .appmain{overflow-x:hidden}
 .tabs{flex-wrap:wrap}.tabs button{min-width:max-content}
@@ -355,7 +379,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
   <div class="section">
     <div class="wrap">
-      <div class="head center"><h2>Modules for the school office</h2><p class="lead">Eight tools, designed around the daily work of a school clerk.</p></div>
+      <div class="head center"><h2>Modules for the school office</h2><p class="lead">Nine tools, designed around the daily work of a school clerk.</p></div>
       <div class="grid g4" id="homeFeatures"></div>
       <div style="text-align:center;margin-top:36px"><a href="#features" class="btn btn-line">See all features</a></div>
     </div>
@@ -429,7 +453,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
 <!-- ============ FEATURES ============ -->
 <section class="page" id="page-features">
-  <div class="banner"><div class="wrap"><h1>Features</h1><p>Eight modules covering the daily work of a school office.</p></div></div>
+  <div class="banner"><div class="wrap"><h1>Features</h1><p>Nine modules covering the daily work of a school office.</p></div></div>
   <div class="section">
     <div class="wrap">
       <div class="grid g3" id="allFeatures"></div>
@@ -556,7 +580,8 @@ footer p{margin-top:14px;font-size:.98rem}
     {t:'Diary & Dispatch Management',d:'Record incoming and outgoing letters in a digital diary and dispatch register.',i:ic('<path d="M4 4h12a3 3 0 013 3v13H7a3 3 0 01-3-3zM8 8h7M8 12h7"/>')},
     {t:'School Stock Management',d:'Track school stock and office supplies in one list.',i:ic('<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>')},
     {t:'Reports & Registers',d:'Generate the reports and registers the school office needs.',i:ic('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>')},
-    {t:'NSB Fund Management',d:'Record non-salary budget, funds, expenses, bills and payment vouchers.',i:ic('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>')}
+    {t:'NSB Fund Management',d:'Record non-salary budget, funds, expenses, bills and payment vouchers.',i:ic('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>')},
+    {t:'School Council Meetings',d:'Meeting proceedings forms with automatic form numbers, and the list of members present.',i:ic('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 14.2c2.8 0 5 2 5 5.3"/>')}
   ];
   function card(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}
   document.getElementById('allFeatures').innerHTML=features.map(card).join('');
@@ -584,7 +609,7 @@ footer p{margin-top:14px;font-size:.98rem}
     var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
     if(view<0){t.textContent='Welcome, '+sc.name;
       b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
-    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}if(view===6){renderReports();return}if(view===7){renderNsb();return}
+    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}if(view===6){renderReports();return}if(view===7){renderNsb();return}if(view===8){renderCouncil();return}
     b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
     loadRecs();
   }
@@ -1692,13 +1717,146 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     else if(i.id==='rg_fm'){RGR.f.m=i.value;rgSearch();rgPagesList()}else if(i.id==='rg_fd'){RGR.f.d=i.value;rgSearch()}
   });
   window.addEventListener('beforeunload',function(e){if(RGR.dirty){e.preventDefault();e.returnValue=''}});
+/* ===== SCHOOL COUNCIL: meeting proceedings (Form No.) + members present ===== */
+  var CM={list:[],cur:null,page:1,dirty:false,face:null,faceName:''};
+  var CMP1=[['مورخہ','d',1.5],['بروز','day',1],['اجلاس نمبر','no',1],['اجلاس شروع ہونے کا وقت','st',1.6]];
+  var CMP2=[['اجلاس ختم ہونے کا وقت','en',1],['سکول کونسل کے کل ارکین','tot',1],['حاضر ارکین کی تعداد','pr',1]];
+  var CMCOL=[['نمبر شمار','s',9],['نام ممبر','n',26.5],['ولدیت','w',23],['عہدہ/حیثیت','h',15],['دستخط/نشان انگوٹھا','g',26.5]];
+  function cmBlankAtt(){var a=[];for(var i=0;i<13;i++)a.push({s:'',n:'',w:'',h:'',g:''});return a}
+  function cmNext(){return CM.list.reduce(function(m,x){return Math.max(m,x.form_no)},0)+1}
+  function cmNewMeeting(){return {id:null,form_no:cmNext(),proc:{},att:cmBlankAtt()}}
+  async function cmLoad(){var r=await sb.from('council_meetings').select('*').order('form_no',{ascending:true});if(r.error)return false;CM.list=r.data;return true}
+  function cmv(k){var v=CM.cur.proc[k];return v==null?'':v}
+  function cmIn(ed,k,fl){
+    var st=fl?' style="'+fl+'"':'';
+    return ed?'<input class="cmin" dir="auto" data-cf="'+k+'" value="'+esc(cmv(k))+'"'+st+'>':'<div class="cmin cmst" dir="auto"'+st+'>'+esc(cmv(k))+'</div>';
+  }
+  function cmTa(ed,k,n){
+    var st=' style="height:calc(var(--cml)*'+n+')"';
+    return ed?'<textarea class="cmta" dir="auto" data-cf="'+k+'"'+st+'>'+esc(cmv(k))+'</textarea>':'<div class="cmta cmst" dir="auto"'+st+'>'+esc(cmv(k))+'</div>';
+  }
+  function cmRow(ed,items){return '<div class="cmrow">'+items.map(function(i){return '<span class="cmlab">'+i[0]+'</span>'+cmIn(ed,i[1],'flex:'+i[2])}).join('')+'</div>'}
+  function cmLab(ed,label,k){return '<div class="cmrow"><span class="cmlab">'+label+'</span>'+cmIn(ed,k)+'</div>'}
+  function cmPage1(ed){
+    return '<div class="cmnum">فارم نمبر '+CM.cur.form_no+'</div><div class="cmtitle"><span>کارروائی برائے اجلاس سکول کونسل</span></div>'+
+      cmRow(ed,CMP1)+cmRow(ed,CMP2)+
+      '<div class="cmrow">'+cmIn(ed,'l0')+'</div>'+
+      cmLab(ed,'اجلاس کی کارروائی:','pl')+cmTa(ed,'p',6)+
+      '<div class="cmgap"></div>'+cmLab(ed,'گزشتہ میٹنگ میں کیے گئے فیصلہ جات پر عمل درآمد کی صورت حال کا جائزہ اور ریمارکس:','pv0')+cmTa(ed,'pv',4)+
+      '<div class="cmgap"></div>'+cmLab(ed,'موجودہ اجلاس میں کیے گئے فیصلہ جات:','dc0')+cmTa(ed,'dc',5)+
+      '<div class="cmgap"></div><div class="cmrow"><span class="cmlab">ذمہ دار ممبران کے نام</span></div>'+cmLab(ed,'(جن کو فیصلہ جات پر عمل درآمد کی ذمہ داری سونپی گئی ہے )','rs0')+cmTa(ed,'rs',3)+
+      '<div class="cmgap cmgap2"></div><div class="cmrow"><span class="cmlab">نام چیئر پرسن:</span>'+cmIn(ed,'ch','flex:0 0 40%')+'</div>'+
+      '<div class="cmrow"><span class="cmlab">نام شریک چیئر پرسن:</span>'+cmIn(ed,'co','flex:0 0 36%')+'<span style="flex:1"></span><span class="cmlab">دستخط چیئر پرسن:</span>'+cmIn(ed,'sg','flex:0 0 26%')+'</div>';
+  }
+  function cmPage2(ed){
+    var rows=CM.cur.att.map(function(r,i){return '<tr>'+CMCOL.map(function(c){
+      var v=esc(r[c[1]]);return '<td>'+(ed?'<textarea class="cmcell'+(c[1]==='s'?' cmc':'')+'" dir="auto" data-ci="'+i+'" data-cc="'+c[1]+'">'+v+'</textarea>':'<div class="cmcell cmst'+(c[1]==='s'?' cmc':'')+'" dir="auto">'+v+'</div>')+'</td>'}).join('')+'</tr>'}).join('');
+    return '<div class="cmt2"><span>میٹنگ میں موجود ممبران سکول کونسل</span></div><table class="cmtab"><colgroup>'+CMCOL.map(function(c){return '<col style="width:'+c[2]+'%">'}).join('')+'</colgroup><thead><tr>'+CMCOL.map(function(c){return '<th>'+c[0]+'</th>'}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+  /* --- font: Jameel Noori Nastaleeq must be installed, or the actual font file can be uploaded --- */
+  function cmIdb(){return new Promise(function(res,rej){var r=indexedDB.open('daftari-fonts',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+  async function cmFontGet(){try{var db=await cmIdb();return await new Promise(function(res){var q=db.transaction('f').objectStore('f').get('jnn');q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}})}catch(e){return null}}
+  async function cmFontPut(v){var db=await cmIdb();return new Promise(function(res,rej){var t=db.transaction('f','readwrite');if(v)t.objectStore('f').put(v,'jnn');else t.objectStore('f').delete('jnn');t.oncomplete=res;t.onerror=function(){rej(t.error)}})}
+  async function cmFontApply(buf,name){
+    if(CM.face){document.fonts.delete(CM.face);CM.face=null}
+    var f=new FontFace('JNN Uploaded',buf);await f.load();document.fonts.add(f);CM.face=f;CM.faceName=name;
+  }
+  async function cmFontInit(){if(CM.face)return;var s=await cmFontGet();if(s&&s.buf){try{await cmFontApply(s.buf,s.name)}catch(e){}}}
+  function cmInstalled(){
+    var c=document.createElement('canvas').getContext('2d'),s='کارروائی برائے اجلاس سکول کونسل',w=function(f){c.font='40px '+f;return c.measureText(s).width};
+    return ['serif','sans-serif','monospace'].some(function(b){return Math.abs(w('"Jameel Noori Nastaleeq",'+b)-w(b))>0.5});
+  }
+  function cmFontText(){
+    if(CM.face)return 'Urdu font: using the font file you uploaded ('+CM.faceName+'), stored in this browser only.';
+    if(cmInstalled())return 'Urdu font: Jameel Noori Nastaleeq was found on this computer.';
+    return 'Urdu font: Jameel Noori Nastaleeq is NOT installed on this computer, so a stand-in Nastaliq font is shown. Upload the font file (.ttf or .otf) to use the real one.';
+  }
+  async function cmFontUpload(file){
+    if(!file)return;if(!/\.(ttf|otf|woff2?)$/i.test(file.name)){toast('Please choose a .ttf, .otf or .woff font file');return}
+    if(file.size>10*1024*1024){toast('The font file is larger than 10 MB');return}
+    var buf=await file.arrayBuffer();
+    try{await cmFontApply(buf.slice(0),file.name)}catch(e){toast('This file could not be read as a font');return}
+    try{await cmFontPut({name:file.name,buf:buf})}catch(e){toast('Font loaded for now, but could not be stored in this browser')}
+    cmFontUi();toast('Font loaded');
+  }
+  async function cmFontRemove(){if(CM.face){document.fonts.delete(CM.face);CM.face=null;CM.faceName=''}try{await cmFontPut(null)}catch(e){}cmFontUi();toast('Uploaded font removed')}
+  function cmFontUi(){var e=$('cmfont');if(e)e.innerHTML='<span class="hintline" style="margin:0 6px;max-width:none">'+esc(cmFontText())+'</span><label class="btn btn-line" style="padding:5px 12px;font-size:.85rem;cursor:pointer;margin:0">Upload font file<input id="cmFontFile" type="file" accept=".ttf,.otf,.woff,.woff2" style="display:none"></label>'+(CM.face?'<button type="button" id="cmFontDel">Remove uploaded font</button>':'')}
+  /* --- screen --- */
+  async function renderCouncil(){
+    $('dbody').textContent='Loading…';
+    if(!(await cmLoad())){$('dbody').innerHTML=empty('One more setup step needed','Run council.sql in the Supabase SQL Editor, then refresh this page.');return}
+    await cmFontInit();CM.cur=cmNewMeeting();CM.dirty=false;CM.page=1;cmDraw();
+  }
+  function cmOpts(){return '<option value="new"'+(CM.cur.id?'':' selected')+'>+ New meeting (فارم نمبر '+(CM.cur.id?cmNext():CM.cur.form_no)+')</option>'+CM.list.map(function(m){return '<option value="'+m.id+'"'+(CM.cur.id===m.id?' selected':'')+'>فارم نمبر '+m.form_no+(m.proc&&m.proc.d?' – '+esc(m.proc.d):'')+'</option>'}).join('')}
+  function cmDraw(){
+    $('dbody').innerHTML='<div class="tb"><label class="tl">Meeting <select id="cm_sel" style="min-width:220px">'+cmOpts()+'</select></label><button type="button" id="cmNew">New meeting</button><button type="button" class="pri" id="cmSave">Save</button><button type="button" id="cmPrint">Print A4</button><button type="button" id="cmPdf">Download PDF</button><span id="cmState" class="hintline" style="margin:0 8px"></span></div><div class="tabs"><button data-cmp="1">Page 1 · کارروائی برائے اجلاس سکول کونسل</button><button data-cmp="2">Page 2 · میٹنگ میں موجود ممبران سکول کونسل</button></div><div class="tb" id="cmfont"></div><div class="cmscroll"><div id="cmpage"></div></div>';
+    cmFontUi();cmPaint();
+  }
+  function cmState(){var e=$('cmState');if(e)e.textContent=(CM.cur.id?'Saved · Form No. '+CM.cur.form_no:'Not saved yet · the form number is final once saved')+(CM.dirty?' · unsaved changes':'')}
+  function cmPaint(){
+    document.querySelectorAll('[data-cmp]').forEach(function(b){b.classList.toggle('on',+b.dataset.cmp===CM.page)});
+    $('cmpage').innerHTML='<div class="cmpaper cmp'+CM.page+'">'+(CM.page===1?cmPage1(true):cmPage2(true))+'</div>';cmState();
+  }
+  async function cmSave(){
+    var c=CM.cur,o={proc:c.proc,att:c.att},r;
+    if(c.id)r=await sb.from('council_meetings').update(o).eq('id',c.id);
+    else for(var t=0;t<3;t++){
+      r=await sb.from('council_meetings').insert(Object.assign({school:me.school.id},o)).select('id,form_no').single();
+      if(!r.error){c.id=r.data.id;c.form_no=r.data.form_no;break}if(r.error.code!=='23505')break;
+    }
+    if(r.error){toast('Could not save. Please try again.');return false}
+    await cmLoad();CM.dirty=false;var s=$('cm_sel');if(s)s.innerHTML=cmOpts();var n=document.querySelector('.cmnum');if(n)n.textContent='فارم نمبر '+c.form_no;cmState();toast('Saved · Form No. '+c.form_no);return true;
+  }
+  function cmOpen(id){
+    if(CM.dirty&&!confirm('You have unsaved changes on this form. Leave without saving?')){var s=$('cm_sel');if(s)s.innerHTML=cmOpts();return}
+    if(id==='new'){CM.cur=cmNewMeeting()}
+    else{var m=CM.list.filter(function(x){return String(x.id)===String(id)})[0];CM.cur={id:m.id,form_no:m.form_no,proc:JSON.parse(JSON.stringify(m.proc||{})),att:JSON.parse(JSON.stringify(m.att&&m.att.length?m.att:cmBlankAtt()))}}
+    while(CM.cur.att.length<13)CM.cur.att.push({s:'',n:'',w:'',h:'',g:''});
+    CM.dirty=false;var s2=$('cm_sel');if(s2)s2.innerHTML=cmOpts();cmPaint();
+  }
+  async function cmReady(){
+    if(CM.cur.id&&!CM.dirty)return true;
+    if(!CM.cur.id&&!confirm('Save this meeting first so that its form number (فارم نمبر '+CM.cur.form_no+') is final. Save now?'))return false;
+    return cmSave();
+  }
+  function cmStatic(){return '<div class="cmpaper cmprint cmp'+CM.page+'">'+(CM.page===1?cmPage1(false):cmPage2(false))+'</div>'}
+  function cmPrintClean(){var a=$('cmPrintArea'),st=$('cmPrintStyle');if(a)a.innerHTML='';if(st)st.remove()}
+  function cmPrintNow(html){
+    cmPrintClean();var a=$('cmPrintArea');if(!a){a=document.createElement('div');a.id='cmPrintArea';document.body.appendChild(a)}
+    a.innerHTML=html;var st=document.createElement('style');st.id='cmPrintStyle';
+    st.textContent='@media print{@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}body>*:not(#cmPrintArea){display:none!important}#cmPrintArea{display:block!important}}';
+    document.head.appendChild(st);var done=function(){window.removeEventListener('afterprint',done);cmPrintClean()};window.addEventListener('afterprint',done);window.print();
+  }
+  pd.addEventListener('click',async function(e){
+    var t=e.target,id=t.id,x;
+    if(x=t.closest('[data-cmp]')){CM.page=+x.dataset.cmp;cmPaint()}
+    else if(id==='cmNew')cmOpen('new');
+    else if(id==='cmSave')cmSave();
+    else if(id==='cmPrint'){if(await cmReady())cmPrintNow(cmStatic())}
+    else if(id==='cmPdf'){
+      if(!window.html2pdf){alert('PDF tool could not load. Use Print A4 and choose Save as PDF.');return}
+      if(!(await cmReady()))return;
+      html2pdf().set({margin:0,filename:'council-form-'+CM.cur.form_no+(CM.page===1?'-proceedings':'-members-present')+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(cmStatic(),'string').save();
+    }
+    else if(id==='cmFontDel')cmFontRemove();
+  });
+  pd.addEventListener('input',function(e){
+    var i=e.target;if(!CM.cur||!i.matches)return;
+    if(i.matches('[data-cf]')){CM.cur.proc[i.dataset.cf]=i.value;CM.dirty=true;cmState()}
+    else if(i.matches('[data-ci]')){CM.cur.att[+i.dataset.ci][i.dataset.cc]=i.value;CM.dirty=true;cmState()}
+  });
+  pd.addEventListener('change',function(e){
+    var i=e.target;
+    if(i.id==='cm_sel')cmOpen(i.value);
+    else if(i.id==='cmFontFile'){cmFontUpload(i.files[0]);i.value=''}
+  });
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
     if(r.error){l.textContent='Could not load records. Please try again.';return}
     l.innerHTML=r.data.length?'<div class="tblwrap"><table class="tbl"><tr><th>Title</th><th>Details</th><th>Date</th><th></th></tr>'+r.data.map(function(x){return '<tr><td>'+esc(x.title)+'</td><td style="white-space:normal;min-width:200px">'+esc(x.notes)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><button class="del" data-rdel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':'<div class="empty"><h3>No records yet</h3><p>Add your first entry using the form above.</p></div>';
   }
   $('page-dashboard').addEventListener('click',async function(e){
-    var el=e.target.closest('[data-v]');if(el){view=+el.dataset.v;renderDash();window.scrollTo(0,0);return}
+    var el=e.target.closest('[data-v]');if(el){if(((typeof RGR!=='undefined'&&RGR.dirty)||CM.dirty)&&!confirm('You have unsaved changes. Leave without saving?'))return;RGR.dirty=false;CM.dirty=false;view=+el.dataset.v;renderDash();window.scrollTo(0,0);return}
     var d=e.target.closest('[data-rdel]');if(d&&confirm('Delete this entry?')){await sb.from('records').delete().eq('id',d.dataset.rdel);loadRecs()}
   });
   $('page-dashboard').addEventListener('submit',async function(e){
