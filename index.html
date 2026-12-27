@@ -242,8 +242,8 @@ footer p{margin-top:14px;font-size:.98rem}
 .tb .tl input{width:auto}
 .rpaper{background:#fff;max-width:297mm;min-width:min(100%,760px);margin:0 auto;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.18);overflow-x:auto}
 @media print{
-  body *{visibility:hidden}
-  #rpPaper,#rpPaper *{visibility:visible}
+  body:has(#rpPaper) *{visibility:hidden}
+  body:has(#rpPaper) #rpPaper,body:has(#rpPaper) #rpPaper *{visibility:visible}
   #rpPaper{position:absolute;left:0;top:0;width:100%;max-height:none;overflow:visible;background:#fff;padding:0}
   .rpaper{box-shadow:none;padding:0}
   .noprint{display:none!important}
@@ -1661,7 +1661,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
   function rgPrintNow(html){
     rgPrintClean();var a=$('rgPrintArea');if(!a){a=document.createElement('div');a.id='rgPrintArea';document.body.appendChild(a)}
     a.innerHTML=html;var st=document.createElement('style');st.id='rgPrintStyle';
-    st.textContent='@media print{@page{size:A4 landscape;margin:8mm}body>*:not(#rgPrintArea){display:none!important}#rgPrintArea{display:block!important}#rgPrintArea tr{page-break-inside:avoid}#rgPrintArea thead{display:table-header-group}}';
+    st.textContent='@media print{@page{size:A4 landscape;margin:8mm}body>*:not(#rgPrintArea){display:none!important}#rgPrintArea{display:block!important}#rgPrintArea,#rgPrintArea *{visibility:visible!important}#rgPrintArea tr{page-break-inside:avoid}#rgPrintArea thead{display:table-header-group}}';
     document.head.appendChild(st);
     var done=function(){window.removeEventListener('afterprint',done);rgPrintClean()};window.addEventListener('afterprint',done);
     window.print();
@@ -1824,7 +1824,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
   function cmPrintNow(html){
     cmPrintClean();var a=$('cmPrintArea');if(!a){a=document.createElement('div');a.id='cmPrintArea';document.body.appendChild(a)}
     a.innerHTML=html;var st=document.createElement('style');st.id='cmPrintStyle';
-    st.textContent='@media print{@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}body>*:not(#cmPrintArea){display:none!important}#cmPrintArea{display:block!important}}';
+    st.textContent='@media print{@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}body>*:not(#cmPrintArea){display:none!important}#cmPrintArea{display:block!important}#cmPrintArea,#cmPrintArea *{visibility:visible!important}}';
     document.head.appendChild(st);var done=function(){window.removeEventListener('afterprint',done);cmPrintClean()};window.addEventListener('afterprint',done);window.print();
   }
   pd.addEventListener('click',async function(e){
