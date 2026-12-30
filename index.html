@@ -296,6 +296,29 @@ footer p{margin-top:14px;font-size:.98rem}
 .cmcell{display:block;width:100%;height:69px;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;font:inherit;font-size:14.5px;line-height:1.7;padding:4px 7px;color:#111;overflow:hidden}
 .cmcell.cmc{text-align:center}
 #cmPrintArea{display:none}
+/* view-only (Headmaster) */
+.ro form:not(#rpForm):not(#nrForm):not(#pwForm){display:none!important}
+.ro [data-fedit],.ro [data-fdel],.ro [data-sdel],.ro [data-xedit],.ro [data-xdel],.ro [data-kedit],.ro [data-kdel],.ro [data-ned],.ro [data-nvoid],.ro [data-nbedit],.ro [data-nbatt],.ro [data-nbpay],.ro [data-nlink],.ro [data-ntg],.ro [data-rgdel],.ro [data-rdel],.ro [data-ctso],.ro [data-ctre],.ro [data-ctvoid],.ro #rgAdd,.ro #rgSave,.ro #cmSave,.ro #cmNew,.ro #nbNew,.ro #ctUndo,.ro [data-act="dnew"],.ro [data-act="dsave"],.ro [data-act="snew"],.ro [data-act="ssave"],.ro #cmFontFile{display:none!important}
+.ro label.btn:has(#cmFontFile){display:none!important}
+.side .sideacct{margin-top:14px;border-top:1px solid rgba(255,255,255,.18);border-radius:0 0 9px 9px;padding-top:14px}
+.ctp{position:relative;background:#fff;color:#111;font-family:'Times New Roman',Georgia,serif;font-size:15px;line-height:1.75;width:100%;min-width:640px;max-width:794px;margin:0 auto;padding:14mm 14mm;box-sizing:border-box;border:1px solid #ccc;box-shadow:0 4px 18px rgba(0,0,0,.18);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ctp *{box-sizing:border-box}
+.ctp h1,.ctp h2{font-family:inherit;letter-spacing:.02em}
+.ctb{border:3px double #0b3d2e;padding:10mm 11mm;min-height:262mm;display:flex;flex-direction:column}
+.cthead{text-align:center;border-bottom:2px solid #0b3d2e;padding-bottom:8px}
+.cthead h1{font-size:26px;color:#0b3d2e;margin:0;line-height:1.3}.cthead p{margin:4px 0 0;font-size:13px;max-width:none}
+.cttitle{text-align:center;font-size:20px;margin:22px 0 14px;color:#111;text-decoration:underline;text-underline-offset:5px}
+.ctmeta{display:flex;justify-content:space-between;font-size:14px;margin-bottom:14px}
+.ctbody{flex:1}.ctbody p{max-width:none;margin:0 0 12px;text-align:justify}
+.ctt{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:14.5px}
+.ctt td{border:1px solid #333;padding:5px 10px}.ctt td:first-child{width:42%;font-weight:bold;background:#f3f8f5}
+.ctsig{width:100%;margin-top:50px;font-size:13px;border-collapse:collapse}
+.ctsig td{width:33%;text-align:center;padding-top:34px}.ctsig td:nth-child(2){padding-top:0}
+.ctsig td:nth-child(1),.ctsig td:nth-child(3){border-top:1px solid #111}
+.ctsig td:nth-child(2){border:1.5px dashed #777;height:70px;vertical-align:middle;color:#777;width:26%}
+.ctnote{font-size:11px;color:#555;text-align:center;margin:14px 0 0;max-width:none}
+.ctprint{width:210mm;max-width:none;min-width:0;height:296mm;margin:0;border:0;box-shadow:none;overflow:hidden}
+#ctPrintArea{display:none}
 /* layout polish */
 .appmain{overflow-x:hidden}
 .tabs{flex-wrap:wrap}.tabs button{min-width:max-content}
@@ -379,7 +402,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
   <div class="section">
     <div class="wrap">
-      <div class="head center"><h2>Modules for the school office</h2><p class="lead">Nine tools, designed around the daily work of a school clerk.</p></div>
+      <div class="head center"><h2>Modules for the school office</h2><p class="lead">Ten tools, designed around the daily work of a school clerk.</p></div>
       <div class="grid g4" id="homeFeatures"></div>
       <div style="text-align:center;margin-top:36px"><a href="#features" class="btn btn-line">See all features</a></div>
     </div>
@@ -453,7 +476,7 @@ footer p{margin-top:14px;font-size:.98rem}
 
 <!-- ============ FEATURES ============ -->
 <section class="page" id="page-features">
-  <div class="banner"><div class="wrap"><h1>Features</h1><p>Nine modules covering the daily work of a school office.</p></div></div>
+  <div class="banner"><div class="wrap"><h1>Features</h1><p>Ten modules covering the daily work of a school office.</p></div></div>
   <div class="section">
     <div class="wrap">
       <div class="grid g3" id="allFeatures"></div>
@@ -515,7 +538,15 @@ footer p{margin-top:14px;font-size:.98rem}
           <button class="btn btn-dark btn-block" type="submit">Log in as admin</button>
           <div class="msg" id="adminMsg" role="status"></div>
         </form>
-        <p class="small">New school? <a href="#register" style="color:var(--emerald-d);font-weight:600">Register your school</a></p>
+        <p class="small">New school? <a href="#register" style="color:var(--emerald-d);font-weight:600">Register your school</a> · <a href="#" id="fpLink" style="color:var(--emerald-d);font-weight:600">Forgot password?</a></p>
+        <form id="fpForm" class="hidden" novalidate style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+          <p class="hintline" style="margin-bottom:10px">School clerk: send a request and the DAFTARI admin will reset your password. Headmaster or other users: ask your school's clerk to reset it from Account &amp; Users.</p>
+          <div class="field"><label for="fp_id">School ID</label><input id="fp_id" type="text" autocomplete="off"></div>
+          <div class="field"><label for="fp_user">Username</label><input id="fp_user" type="text" autocomplete="off"></div>
+          <div class="field"><label for="fp_phone">Your phone number</label><input id="fp_phone" type="tel"></div>
+          <button class="btn btn-line btn-block" type="submit">Send reset request</button>
+          <div class="msg" id="fpMsg" role="status"></div>
+        </form>
       </div>
     </div>
   </div>
@@ -581,7 +612,8 @@ footer p{margin-top:14px;font-size:.98rem}
     {t:'School Stock Management',d:'Track school stock and office supplies in one list.',i:ic('<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>')},
     {t:'Reports & Registers',d:'Generate the reports and registers the school office needs.',i:ic('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>')},
     {t:'NSB Fund Management',d:'Record non-salary budget, funds, expenses, bills and payment vouchers.',i:ic('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>')},
-    {t:'School Council Meetings',d:'Meeting proceedings forms with automatic form numbers, and the list of members present.',i:ic('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 14.2c2.8 0 5 2 5 5.3"/>')}
+    {t:'School Council Meetings',d:'Meeting proceedings forms with automatic form numbers, and the list of members present.',i:ic('<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 14.2c2.8 0 5 2 5 5.3"/>')},
+    {t:'Certificates & Registers',d:'Leaving, character and bonafide certificates, the admission and withdrawal register, and class promotion.',i:ic('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>')}
   ];
   function card(f){return '<article class="card"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></article>'}
   document.getElementById('allFeatures').innerHTML=features.map(card).join('');
@@ -601,22 +633,26 @@ footer p{margin-top:14px;font-size:.98rem}
     var a=await sb.from('admins').select('email').eq('email',u.email).maybeSingle();
     if(a.data){me={role:'admin',user:u};return}
     var q=await sb.from('schools').select('*').eq('id',u.id).maybeSingle();
-    if(q.data)me={role:'school',user:u,school:q.data};
+    if(q.data){me={role:'school',user:u,school:q.data,urole:'clerk',owner:true,uname:q.data.username,dname:q.data.clerk};return}
+    var m=await sb.from('school_users').select('*').eq('user_id',u.id).maybeSingle();
+    if(m.data&&m.data.active){var s2=await sb.from('schools').select('*').eq('id',m.data.school).maybeSingle();if(s2.data)me={role:'school',user:u,school:s2.data,urole:m.data.role,owner:false,uname:m.data.username,dname:m.data.display_name}}
   }
   async function renderDash(){
     var sc=me.school;
-    $('dside').innerHTML='<div class="who">'+esc(sc.name)+'</div><button data-v="-1" class="'+(view<0?'on':'')+'">Dashboard</button>'+features.map(function(f,i){return '<button data-v="'+i+'" class="'+(view===i?'on':'')+'">'+f.t+'</button>'}).join('');
-    var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+sc.clerk;
+    $('dside').innerHTML='<div class="who">'+esc(sc.name)+'</div><button data-v="-1" class="'+(view<0?'on':'')+'">Dashboard</button>'+features.map(function(f,i){return '<button data-v="'+i+'" class="'+(view===i?'on':'')+'">'+f.t+'</button>'}).join('')+'<button data-v="-2" class="sideacct '+(view===-2?'on':'')+'">Account & Users</button>';
+    $('page-dashboard').classList.toggle('ro',me.urole==='head');
+    var t=$('dtitle'),b=$('dbody');$('dsub').textContent='School ID '+sc.school_id+' · '+(me.dname||me.uname)+(me.urole==='head'?' · View only (Headmaster)':'');
+    if(view===-2){renderAccount();return}
     if(view<0){t.textContent='Welcome, '+sc.name;
       b.innerHTML='<div class="grid g3">'+features.map(function(f,i){return '<button class="card dcard" data-v="'+i+'"><div class="icon">'+f.i+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></button>'}).join('')+'</div>';return}
-    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}if(view===6){renderReports();return}if(view===7){renderNsb();return}if(view===8){renderCouncil();return}
+    var f=features[view];t.textContent=f.t;if(view===0){renderStudents();return}if(view===1){renderStaff();return}if(view===2){renderSchoolInfo();return}if(view===3){renderDocs();return}if(view===4){renderDiary();return}if(view===5){renderStock();return}if(view===6){renderReports();return}if(view===7){renderNsb();return}if(view===8){renderCouncil();return}if(view===9){renderCerts();return}
     b.innerHTML='<form id="recForm" class="formcard" style="margin-bottom:22px"><div class="field"><label for="rt">Title</label><input id="rt" type="text" required></div><div class="field"><label for="rn">Details</label><textarea id="rn" style="min-height:80px"></textarea></div><button class="btn btn-dark" type="submit">Add entry</button></form><div id="rlist">Loading…</div>';
     loadRecs();
   }
   function fld(i,l,t,r,ph){return '<div class="field"><label for="'+i+'">'+l+(r?' *':'')+'</label><input id="'+i+'" type="'+t+'"'+(ph?' placeholder="'+ph+'"':'')+'></div>'}
   var stu=[];
   function renderStudents(){
-    $('dbody').innerHTML='<form id="stuForm" class="formcard" style="margin-bottom:22px" novalidate><div class="grid g3">'+fld('sn','Student name','text',1)+fld('sf','Father name','text',1)+fld('sc','Class','text',1,'e.g. 9th')+fld('ss','Section','text',0,'e.g. A')+fld('sr','Reg no','text',1)+fld('sd','Date of birth','date',1)+fld('sa','Admission date','date',0)+fld('sp','Parent phone','tel',0,'03XX-XXXXXXX')+fld('sad','Address','text',0)+'</div><button class="btn btn-dark" type="submit">Save student</button><div class="msg" id="stuMsg" role="status"></div></form><div class="field"><input id="sq" type="search" placeholder="Search by name, class or reg no"></div><div id="slist">Loading…</div>';
+    $('dbody').innerHTML='<form id="stuForm" class="formcard" style="margin-bottom:22px" novalidate><div class="grid g3">'+fld('sn','Student name','text',1)+fld('sf','Father name','text',1)+fld('sc','Class','text',1,'e.g. 9th')+fld('ss','Section','text',0,'e.g. A')+fld('sr','Reg no','text',1)+fld('sd','Date of birth','date',1)+fld('sa','Admission date','date',0)+fld('sp','Parent phone','tel',0,'03XX-XXXXXXX')+fld('sad','Address','text',0)+'<div class="field"><label for="sg">Gender (optional)</label><select id="sg"><option value="">Not set</option><option value="M">Male</option><option value="F">Female</option></select></div></div><button class="btn btn-dark" type="submit">Save student</button><div class="msg" id="stuMsg" role="status"></div></form><div class="field"><input id="sq" type="search" placeholder="Search by name, class or reg no"></div><div id="slist">Loading…</div>';
     loadStudents();
   }
   async function loadStudents(){
@@ -627,14 +663,16 @@ footer p{margin-top:14px;font-size:.98rem}
   function drawStu(){
     var l=$('slist');if(!l)return;var q=($('sq')?$('sq').value:'').toLowerCase();
     var a=stu.filter(function(x){return (x.name+' '+x.class+' '+x.reg_no).toLowerCase().indexOf(q)>=0});
-    l.innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Students: '+a.length+'</p><div class="tblwrap"><table class="tbl"><tr><th>Reg no</th><th>Student</th><th>Father</th><th>Class</th><th>Date of birth</th><th>Admission</th><th>Phone</th><th></th></tr>'+a.map(function(x){return '<tr><td>'+esc(x.reg_no)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.father_name)+'</td><td>'+esc(x.class)+(x.section?' '+esc(x.section):'')+'</td><td>'+esc(x.dob)+'</td><td>'+esc(x.admission_date)+'</td><td>'+esc(x.phone)+'</td><td><button class="del" data-sdel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':'<div class="empty"><h3>No students found</h3><p>Fill in the form above to add your first student.</p></div>';
+    l.innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">Students: '+a.length+'</p><div class="tblwrap"><table class="tbl"><tr><th>Reg no</th><th>Student</th><th>Father</th><th>Class</th><th>Date of birth</th><th>Admission</th><th>Phone</th><th></th></tr>'+a.map(function(x){return '<tr><td>'+esc(x.reg_no)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.father_name)+'</td><td>'+esc(x.class)+(x.section?' '+esc(x.section):'')+(x.status==='left'?' <span class="bdg bad">Left</span>':'')+'</td><td>'+esc(x.dob)+'</td><td>'+esc(x.admission_date)+'</td><td>'+esc(x.phone)+'</td><td><button class="del" data-sdel="'+x.id+'">Delete</button></td></tr>'}).join('')+'</table></div>':'<div class="empty"><h3>No students found</h3><p>Fill in the form above to add your first student.</p></div>';
   }
   $('page-dashboard').addEventListener('input',function(e){if(e.target.id==='sq')drawStu()});
   $('page-dashboard').addEventListener('click',async function(e){var d=e.target.closest('[data-sdel]');if(d&&confirm('Delete this student?')){await sb.from('students').delete().eq('id',d.dataset.sdel);loadStudents()}});
   $('page-dashboard').addEventListener('submit',async function(e){
     if(e.target.id!=='stuForm')return;e.preventDefault();var v=function(i){return $(i).value.trim()};
     if(!v('sn')||!v('sf')||!v('sc')||!v('sr')||!v('sd')){show('stuMsg','Please fill in student name, father name, class, reg no and date of birth.');return}
-    var r=await sb.from('students').insert({school:me.school.id,name:v('sn'),father_name:v('sf'),class:v('sc'),section:v('ss')||null,reg_no:v('sr'),dob:v('sd'),admission_date:v('sa')||null,phone:v('sp')||null,address:v('sad')||null});
+    var so={school:me.school.id,name:v('sn'),father_name:v('sf'),class:v('sc'),section:v('ss')||null,reg_no:v('sr'),dob:v('sd'),admission_date:v('sa')||null,phone:v('sp')||null,address:v('sad')||null};
+    var r=await sb.from('students').insert(Object.assign({gender:v('sg')||null,admit_class:v('sc')},so));
+    if(r.error&&r.error.code!=='23505'&&/column|schema/i.test(r.error.message||''))r=await sb.from('students').insert(so);
     if(r.error){show('stuMsg',r.error.code==='23505'?'This Reg no already exists in your school.':'Could not save the student. Please try again.');return}
     e.target.reset();show('stuMsg','Student saved.');loadStudents();
   });
@@ -1160,7 +1198,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
   }
   function sec(head,cols,rows,o){return Object.assign({head:head,cols:cols,rows:rows},o||{})}
   function stuRow(s){return [s.reg_no,s.name,s.father_name,s.class+(s.section?' '+s.section:''),dmy(s.dob)]}
-  function stuF(){var f=RP.f;return RP.d.students.filter(function(s){return (!f.cls||s.class===f.cls)&&qm(s.name+' '+s.father_name+' '+s.reg_no)})}
+  function stuF(all){var f=RP.f;return RP.d.students.filter(function(s){return (all||s.status!=='left')&&(!f.cls||s.class===f.cls)&&qm(s.name+' '+s.father_name+' '+s.reg_no)})}
   function stfF(){var f=RP.f;return RP.d.staff.filter(function(s){return (!f.desig||s.designation===f.desig)&&qm(s.name+' '+s.designation+' '+s.assigned_class+' '+s.phone)})}
   function mvF(kind){
     var f=RP.f;return sd(RP.d.stock_moves.filter(function(m){var it=sitemR(m.item);return m.kind===kind&&inR(m.move_date,f.from,f.to)&&(!f.cat||it.category===f.cat)&&(kind!=='out'||!f.iss||m.party===f.iss)&&qm((it.name||'')+' '+(m.party||'')+' '+(m.purpose||'')+' '+(m.remarks||''))}),'move_date');
@@ -1169,7 +1207,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
   function ymOf(d){return d?d.slice(0,7):''}
   function cnt(a,k,fn){return a.filter(function(x){return fn(x[k])}).length}
   var BUILD={
-   stu_adm:function(){var f=RP.f,a=sd(stuF().filter(function(s){return (!f.from&&!f.to)||(s.admission_date&&inR(s.admission_date,f.from,f.to))}),'admission_date');
+   stu_adm:function(){var f=RP.f,a=sd(stuF(true).filter(function(s){return (!f.from&&!f.to)||(s.admission_date&&inR(s.admission_date,f.from,f.to))}),'admission_date');
      return [sec('',['Reg no','Student name','Father name','Class','Date of birth','Admission date','Phone'],a.map(function(s){return stuRow(s).concat([dmy(s.admission_date),s.phone||''])}),{sn:1,note:function(r){return 'Total students: '+r.length}})]},
    stu_list:function(){var a=stuF().sort(function(x,y){return cn(x.class,y.class)||String(x.reg_no).localeCompare(y.reg_no,undefined,{numeric:true})});
      return [sec('',['Reg no','Student name','Father name','Class','Date of birth','Phone','Address'],a.map(function(s){return stuRow(s).concat([s.phone||'',s.address||''])}),{sn:1,note:function(r){return 'Total students: '+r.length}})]},
@@ -1189,16 +1227,16 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
      return [sec('',['Diary no','Date','Letter no','Received from','Subject','Through','Remarks / Action taken'],a.map(function(x){return [fno('in',x.entry_no),dmy(x.entry_date),x.letter_no||'',x.party,x.subject,x.via,x.remarks||'']}),{note:function(r){return 'Total letters received: '+r.length}})]},
    dia_out:function(){var f=RP.f,a=sd(RP.d.outward.filter(function(x){return inR(x.entry_date,f.from,f.to)&&(!f.via||x.via===f.via)&&qm(fno('out',x.entry_no)+' '+(x.letter_no||'')+' '+x.party+' '+x.subject+' '+(x.tracking||'')+' '+(x.remarks||''))}),'entry_date');
      return [sec('',['Dispatch no','Date','Letter no','Sent to','Subject','Through','Tracking no','Remarks'],a.map(function(x){return [fno('out',x.entry_no),dmy(x.entry_date),x.letter_no||'',x.party,x.subject,x.via,x.tracking||'',x.remarks||'']}),{note:function(r){return 'Total letters dispatched: '+r.length}})]},
-   monthly:function(){var d=RP.d,m=RP.f.month||(new Date().toISOString().slice(0,7)),inM=function(v){return ymOf(v)===m};
-     var cls=uniq(d.students.map(function(s){return s.class})).sort(cn);
+   monthly:function(){var d=RP.d,act=d.students.filter(function(s){return s.status!=='left'}),m=RP.f.month||(new Date().toISOString().slice(0,7)),inM=function(v){return ymOf(v)===m};
+     var cls=uniq(act.map(function(s){return s.class})).sort(cn);
      RP.sub=new Date(m+'-01T00:00:00').toLocaleString('en-GB',{month:'long',year:'numeric'});
-     var rows=[['Total students enrolled',d.students.length],['Students admitted this month',cnt(d.students,'admission_date',inM)],['Total teaching / office staff',d.staff.length],['Letters received this month',cnt(d.inward,'entry_date',inM)],['Letters dispatched this month',cnt(d.outward,'entry_date',inM)],['Stock In entries this month',cnt(d.stock_moves.filter(function(x){return x.kind==='in'}),'move_date',inM)],['Stock Out entries this month',cnt(d.stock_moves.filter(function(x){return x.kind==='out'}),'move_date',inM)],['Total stock items',d.stock_items.length],['Damaged items',d.stock_items.filter(function(x){return x.cond==='Damaged'}).length],['Low stock items (5 or less)',d.stock_items.filter(function(x){return Number(x.qty)<=LOW}).length]];
+     var rows=[['Total students enrolled',act.length],['Students admitted this month',cnt(d.students,'admission_date',inM)],['Total teaching / office staff',d.staff.length],['Letters received this month',cnt(d.inward,'entry_date',inM)],['Letters dispatched this month',cnt(d.outward,'entry_date',inM)],['Stock In entries this month',cnt(d.stock_moves.filter(function(x){return x.kind==='in'}),'move_date',inM)],['Stock Out entries this month',cnt(d.stock_moves.filter(function(x){return x.kind==='out'}),'move_date',inM)],['Total stock items',d.stock_items.length],['Damaged items',d.stock_items.filter(function(x){return x.cond==='Damaged'}).length],['Low stock items (5 or less)',d.stock_items.filter(function(x){return Number(x.qty)<=LOW}).length]];
      RP.zero=rows.every(function(r){return !r[1]});
-     return [sec('Summary for '+RP.sub,['Detail','Count'],rows),sec('Class-wise enrolment',['Class','Students'],cls.map(function(c){return [c,d.students.filter(function(s){return s.class===c}).length]}),{foot:['Total',d.students.length]})]},
-   annual:function(){var d=RP.d,y=RP.f.year||String(new Date().getFullYear()),rows=[],T=[0,0,0,0,0];
+     return [sec('Summary for '+RP.sub,['Detail','Count'],rows),sec('Class-wise enrolment',['Class','Students'],cls.map(function(c){return [c,act.filter(function(s){return s.class===c}).length]}),{foot:['Total',act.length]})]},
+   annual:function(){var d=RP.d,act=d.students.filter(function(s){return s.status!=='left'}),y=RP.f.year||String(new Date().getFullYear()),rows=[],T=[0,0,0,0,0];
      for(var i=0;i<12;i++){var m=y+'-'+pad2(i+1),f=function(v){return ymOf(v)===m};var r=[cnt(d.students,'admission_date',f),cnt(d.inward,'entry_date',f),cnt(d.outward,'entry_date',f),cnt(d.stock_moves.filter(function(x){return x.kind==='in'}),'move_date',f),cnt(d.stock_moves.filter(function(x){return x.kind==='out'}),'move_date',f)];r.forEach(function(v,j){T[j]+=v});rows.push([new Date(y+'-'+pad2(i+1)+'-01T00:00:00').toLocaleString('en-GB',{month:'long'})].concat(r))}
      RP.sub='Year '+y;RP.zero=T.every(function(v){return !v})&&!d.students.length&&!d.staff.length&&!d.stock_items.length;
-     return [sec('Month-wise summary – '+y,['Month','Students admitted','Letters received','Letters dispatched','Stock In entries','Stock Out entries'],rows,{foot:['Total'].concat(T)}),sec('Current position',['Detail','Count'],[['Total students enrolled',d.students.length],['Total staff',d.staff.length],['Total stock items',d.stock_items.length],['Damaged items',d.stock_items.filter(function(x){return x.cond==='Damaged'}).length]])]},
+     return [sec('Month-wise summary – '+y,['Month','Students admitted','Letters received','Letters dispatched','Stock In entries','Stock Out entries'],rows,{foot:['Total'].concat(T)}),sec('Current position',['Detail','Count'],[['Total students enrolled',act.length],['Total staff',d.staff.length],['Total stock items',d.stock_items.length],['Damaged items',d.stock_items.filter(function(x){return x.cond==='Damaged'}).length]])]},
    activity:function(){var f=RP.f,d=RP.d,ev=[];
      d.students.forEach(function(s){if(s.admission_date)ev.push([s.admission_date,'Students','Student admitted: '+s.name+' (Class '+s.class+')','Reg no '+s.reg_no])});
      d.inward.forEach(function(x){ev.push([x.entry_date,'Diary','Letter received from '+x.party+': '+x.subject,fno('in',x.entry_no)])});
@@ -1850,6 +1888,275 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     if(i.id==='cm_sel')cmOpen(i.value);
     else if(i.id==='cmFontFile'){cmFontUpload(i.files[0]);i.value=''}
   });
+/* ===== ACCOUNT: change password, users and roles ===== */
+  function roleText(r){return r==='head'?'Headmaster – can view data and print reports only':'Clerk – can enter and edit data'}
+  function renderAccount(){
+    $('dtitle').textContent='Account & Users';
+    var own=me.owner;
+    $('dbody').innerHTML='<div class="grid g2"><div class="formcard"><h3 style="margin-bottom:10px">My account</h3><p><b>Name:</b> '+esc(me.dname||me.uname)+'<br><b>Username:</b> '+esc(me.uname)+'<br><b>School ID:</b> '+esc(me.school.school_id)+'<br><b>Access:</b> '+roleText(me.urole)+(own?' · school owner':'')+'</p></div><form id="pwForm" class="formcard" novalidate><h3 style="margin-bottom:10px">Change my password</h3>'+fld('pw_cur','Current password','password',1)+fld('pw_new','New password (at least 6 characters)','password',1)+fld('pw_new2','Repeat the new password','password',1)+'<button class="btn btn-dark" type="submit">Change password</button><div class="msg" id="pwMsg" role="status"></div></form></div>'+(own?'<div id="usersbox" style="margin-top:22px">Loading…</div>':'');
+    if(own)loadUsers();
+  }
+  async function loadUsers(){
+    var r=await sb.from('school_users').select('*').order('created_at'),box=$('usersbox');if(!box)return;
+    if(r.error){box.innerHTML=empty('One more setup step needed','Run roles.sql in the Supabase SQL Editor to add Headmaster and extra Clerk accounts.');return}
+    AU=r.data;
+    box.innerHTML='<h3 style="margin-bottom:8px">Users of this school</h3><div class="tblwrap"><table class="tbl"><tr><th>Name</th><th>Username</th><th>Access</th><th>Status</th><th></th></tr>'+AU.map(function(u){var own=u.user_id===me.school.id;return '<tr><td>'+esc(u.display_name||'')+'</td><td>'+esc(u.username)+'</td><td>'+(u.role==='head'?'Headmaster (view only)':'Clerk (can edit)')+(own?' · owner':'')+'</td><td><span class="bdg '+(u.active?'ok':'mut')+'">'+(u.active?'Active':'Switched off')+'</span></td><td>'+(own?'':'<button class="del edit" data-aureset="'+u.user_id+'">Reset password</button> <button class="del edit" data-autog="'+u.user_id+'">'+(u.active?'Switch off':'Switch on')+'</button>')+'</td></tr>'}).join('')+'</table></div><form id="auForm" class="formcard" style="margin-top:16px" novalidate><h3 style="margin-bottom:10px">Add a user</h3><div class="grid g3">'+fld('au_name','Name','text',1)+fld('au_user','Username (letters, numbers, _ or -)','text',1)+'<div class="field"><label for="au_role">Access *</label><select id="au_role"><option value="head">Headmaster – view and reports only</option><option value="clerk">Clerk – can enter and edit data</option></select></div>'+fld('au_pw','Password (at least 6 characters)','password',1)+'</div><button class="btn btn-dark" type="submit">Create user</button><div class="msg" id="auMsg" role="status"></div><p class="hintline">The user signs in on the Login page with this school\'s School ID, their username and password.</p></form>';
+  }
+  var AU=[];
+  async function changePw(){
+    var c=$('pw_cur').value,n=$('pw_new').value,n2=$('pw_new2').value;
+    if(!c||!n||!n2){show('pwMsg','Please fill in all three boxes.');return}
+    if(n.length<6){show('pwMsg','The new password needs at least 6 characters.');return}
+    if(n!==n2){show('pwMsg','The two new passwords are not the same.');return}
+    if(n===c){show('pwMsg','The new password must be different from the current one.');return}
+    var a=await sb.auth.signInWithPassword({email:me.user.email,password:c});
+    if(a.error){show('pwMsg','Your current password is not correct.');return}
+    var u=await sb.auth.updateUser({password:n});
+    if(u.error){show('pwMsg','Could not change the password: '+u.error.message);return}
+    $('pwForm').reset();show('pwMsg','Your password has been changed.');toast('Password changed');
+  }
+  async function addUser(){
+    var nm=$('au_name').value.trim(),us=$('au_user').value.trim(),pw=$('au_pw').value,rl=$('au_role').value;
+    if(!nm||!us||!pw){show('auMsg','Please fill in name, username and password.');return}
+    if(!/^[A-Za-z0-9_-]{3,20}$/.test(us)){show('auMsg','The username must be 3 to 20 letters, numbers, _ or -.');return}
+    if(pw.length<6){show('auMsg','The password needs at least 6 characters.');return}
+    if(AU.some(function(u){return u.username.toLowerCase()===us.toLowerCase()})){show('auMsg','This username is already used in your school.');return}
+    var tmp=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'daftari-temp'}});
+    var r=await tmp.auth.signUp({email:me.school.school_id+'.'+us.toLowerCase()+MAIL,password:pw});
+    if(r.error||!r.data.user){show('auMsg',r.error&&/regist|exist/i.test(r.error.message)?'This username was already used. Please choose another one.':'Could not create the user. Please try again.');return}
+    var q=await sb.from('school_users').insert({user_id:r.data.user.id,school:me.school.id,role:rl,username:us,display_name:nm,active:true});
+    if(q.error){show('auMsg','Could not save the user. Please try again.');return}
+    await loadUsers();toast('User created');
+  }
+  pd.addEventListener('submit',function(e){if(e.target.id==='pwForm'){e.preventDefault();changePw()}else if(e.target.id==='auForm'){e.preventDefault();addUser()}});
+  pd.addEventListener('click',async function(e){
+    var x;
+    if(x=e.target.closest('[data-aureset]')){
+      var u=AU.filter(function(y){return y.user_id===x.dataset.aureset})[0],pw=prompt('New password for '+u.username+' (at least 6 characters).\nTell them the new password in person.');if(!pw)return;
+      if(pw.length<6){alert('The password needs at least 6 characters.');return}
+      var r=await sb.rpc('owner_reset_password',{p_user:u.user_id,p_password:pw});toast(r.error?'Could not reset: '+r.error.message:'Password reset')
+    }else if(x=e.target.closest('[data-autog]')){
+      var u2=AU.filter(function(y){return y.user_id===x.dataset.autog})[0];
+      if(u2.active&&!confirm('Switch off '+u2.username+'? They will not be able to sign in until you switch them on again.'))return;
+      await sb.from('school_users').update({active:!u2.active}).eq('user_id',u2.user_id);await loadUsers()
+    }
+  });
+  $('abody').addEventListener('click',async function(e){
+    var b=e.target.closest('[data-areset]');if(!b)return;
+    var pw=prompt('New password for this school\'s main account (at least 6 characters).\nTell the clerk the new password in person, and ask them to change it from Account & Users.');if(!pw)return;
+    if(pw.length<6){alert('The password needs at least 6 characters.');return}
+    var r=await sb.rpc('admin_reset_password',{p_school:b.dataset.areset,p_password:pw});toast(r.error?'Could not reset: '+r.error.message:'Password reset')
+  });
+  /* "Forgot password" on the login page: leaves a request for the DAFTARI admin */
+  $('fpLink').addEventListener('click',function(e){e.preventDefault();$('fpForm').classList.toggle('hidden')});
+  $('fpForm').addEventListener('submit',async function(e){
+    e.preventDefault();var id=$('fp_id').value.trim(),us=$('fp_user').value.trim(),ph=$('fp_phone').value.trim();
+    if(!id||!us||!ph){show('fpMsg','Please fill in School ID, username and your phone number.');return}
+    if(!sb){show('fpMsg',NOSB);return}
+    var r=await sb.from('messages').insert({name:'Password reset request',email:ph,message:'School ID: '+id+' · Username: '+us+' · Phone: '+ph+' · Please reset the password.'});
+    if(r.error){show('fpMsg','Could not send the request. Please try again.');return}
+    this.reset();show('fpMsg','Your request was sent. The DAFTARI admin will contact you on this phone number.');
+  });
+/* ===== CERTIFICATES, ADMISSION & WITHDRAWAL REGISTER, CLASS PROMOTION ===== */
+  var CT={tab:'cert',stu:[],certs:[],promo:[],iq:'',sv:false,stuId:'',sq:'',f:{st:'',cls:'',q:''},so:null,prev:null};
+  var CTK={slc:['School Leaving Certificate','SLC'],char:['Character Certificate','CHR'],bona:['Bonafide Certificate','BON']};
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var ORD=['','First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth','Thirteenth','Fourteenth','Fifteenth','Sixteenth','Seventeenth','Eighteenth','Nineteenth','Twentieth','Twenty First','Twenty Second','Twenty Third','Twenty Fourth','Twenty Fifth','Twenty Sixth','Twenty Seventh','Twenty Eighth','Twenty Ninth','Thirtieth','Thirty First'];
+  var W1=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],W10=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  function numW(n){return n<20?W1[n]:W10[Math.floor(n/10)]+(n%10?' '+W1[n%10]:'')}
+  function dobWords(d){
+    if(!d)return '';var p=d.split('-'),y=+p[0],m=+p[1],dd=+p[2];
+    var yw=y>=2000?'Two Thousand'+(y%100?' '+numW(y%100):''):numW(Math.floor(y/100))+' Hundred'+(y%100?' '+numW(y%100):'');
+    return ORD[dd]+' '+MONTHS[m-1]+' '+yw;
+  }
+  function ctNo(k,n){return CTK[k][1]+'-'+String(n).padStart(4,'0')}
+  function regSort(a,b){return String(a.reg_no).localeCompare(String(b.reg_no),undefined,{numeric:true})}
+  function ctStu(){return CT.stu.filter(function(s){return String(s.id)===String(CT.stuId)})[0]}
+  async function ctLoad(){
+    var a=await sb.from('students').select('*'),b=await sb.from('certificates').select('*').order('cert_no',{ascending:false}),c=await sb.from('promotion_log').select('*').order('id',{ascending:false}),si=await sb.from('school_info').select('*').eq('school',me.school.id).maybeSingle();
+    if(a.error||b.error||c.error)return false;CT.stu=a.data;CT.certs=b.data;CT.promo=c.data;RP.si=si.data;return true;
+  }
+  async function renderCerts(){
+    $('dbody').textContent='Loading…';
+    if(!(await ctLoad())){$('dbody').innerHTML=empty('One more setup step needed','Run roles.sql and then certificates.sql in the Supabase SQL Editor, then refresh this page.');return}
+    CT.tab='cert';CT.so=null;CT.prev=null;CT.stuId='';ctDraw();
+  }
+  function ctDraw(){$('dbody').innerHTML='<div class="tabs" id="cttabs"><button data-ctt="cert">Certificates</button><button data-ctt="reg">Admission &amp; Withdrawal Register</button><button data-ctt="promo">Class Promotion</button></div><div id="ctwork"></div>';ctTab()}
+  function ctTab(){document.querySelectorAll('[data-ctt]').forEach(function(b){b.classList.toggle('on',b.dataset.ctt===CT.tab)});if(CT.tab==='cert')ctCertTab();else if(CT.tab==='reg')ctRegTab();else ctPromoTab()}
+  /* --- certificates --- */
+  function ctStuOpts(){
+    var q=CT.sq.toLowerCase();
+    return '<option value="">Choose a student</option>'+CT.stu.filter(function(s){return !q||(s.name+' '+s.father_name+' '+s.reg_no).toLowerCase().indexOf(q)>=0}).sort(regSort).map(function(s){return '<option value="'+s.id+'"'+(String(s.id)===String(CT.stuId)?' selected':'')+'>Reg '+esc(s.reg_no)+' · '+esc(s.name)+' · '+esc(s.father_name)+' · '+esc(s.class)+(s.status==='left'?' · LEFT':'')+'</option>'}).join('');
+  }
+  function ctCertTab(){
+    $('ctwork').innerHTML='<form id="ctForm" class="formcard" style="margin-bottom:18px" novalidate><h3 style="margin-bottom:12px">Issue a certificate</h3><div class="grid g3"><div class="field"><label for="ct_kind">Certificate *</label><select id="ct_kind">'+Object.keys(CTK).map(function(k){return '<option value="'+k+'">'+CTK[k][0]+'</option>'}).join('')+'</select></div><div class="field"><label for="ct_q">Find student</label><input id="ct_q" type="search" placeholder="Name, father or reg no"></div><div class="field"><label for="ct_stu">Student *</label><select id="ct_stu">'+ctStuOpts()+'</select></div><div class="field"><label for="ct_gen">Gender * (S/o or D/o)</label><select id="ct_gen"><option value="">Choose</option><option value="M">Male – S/o</option><option value="F">Female – D/o</option></select></div>'+fld('ct_date','Certificate date','date',1)+'</div><div class="grid g3" id="ct_extra"></div><datalist id="ct_cond"><option>Excellent</option><option>Very Good</option><option>Good</option><option>Satisfactory</option></datalist><button class="btn btn-line" type="submit">Preview</button> <button class="btn btn-dark" type="button" id="ctSave">Save &amp; print</button> <button class="btn btn-line" type="button" id="ctPdf">Save &amp; download PDF</button><div class="msg" id="ctMsg" role="status"></div></form><div id="ctprev"></div><div class="tb"><input id="ct_iq" class="tbt" type="search" placeholder="Search issued certificates by number, name or reg no"><label class="tl"><input type="checkbox" id="ct_sv" style="width:auto"> Show cancelled</label></div><div id="ctlist"></div>';
+    $('ct_date').value=today();$('ct_iq').value=CT.iq;$('ct_sv').checked=CT.sv;$('ct_q').value=CT.sq;ctExtra();ctList();
+  }
+  function ctExtra(){
+    var s=ctStu()||{},k=$('ct_kind').value,h;
+    if(k==='slc')h=fld('ct_leave','Date of leaving','date',1)+fld('ct_lclass','Class at the time of leaving','text',1)+fld('ct_reason','Reason for leaving','text',1,'e.g. Transfer to another school')+fld('ct_conduct','Conduct','text',1,'e.g. Good')+fld('ct_rem','Remarks','text',0)+'<div class="field"><label><input type="checkbox" id="ct_strike" style="width:auto"> Also strike this student off the roll (mark as left)</label></div>';
+    else if(k==='char')h=fld('ct_from','Studied from','date',1)+fld('ct_to','Studied up to (leave empty if still studying)','date',0)+fld('ct_conduct','Character and conduct','text',1,'e.g. Good');
+    else h=fld('ct_bclass','Class (and section)','text',1)+fld('ct_session','Session','text',1,'e.g. 2026-27')+fld('ct_purpose','Purpose (optional)','text',0,'e.g. for scholarship');
+    $('ct_extra').innerHTML=h;var set=function(i,v){if($(i))$(i).value=v||''};
+    if(k==='slc'){set('ct_leave',today());set('ct_lclass',s.class);set('ct_reason',s.leave_reason);set('ct_conduct',s.conduct);if(s.status==='left')set('ct_leave',s.leave_date||today())}
+    else if(k==='char'){set('ct_from',s.admission_date);set('ct_conduct',s.conduct)}
+    else{set('ct_bclass',s.class?s.class+(s.section?' '+s.section:''):'');set('ct_session',fyOf(today()))}
+    if($('ct_conduct'))$('ct_conduct').setAttribute('list','ct_cond');
+  }
+  function ctCollect(){
+    var s=ctStu(),k=$('ct_kind').value,v=function(i){var e=$(i);return e?e.value.trim():''};
+    if(!s)return {err:'Please choose a student.'};
+    if(!v('ct_gen'))return {err:'Please choose the gender (S/o or D/o).'};
+    if(!v('ct_date'))return {err:'Please enter the certificate date.'};
+    var d={name:s.name,father:s.father_name,gender:v('ct_gen'),reg:s.reg_no,dob:s.dob,adm:s.admission_date||'',admClass:s.admit_class||s.class,cls:s.class,section:s.section||'',issued:v('ct_date')};
+    if(k==='slc'){
+      if(!v('ct_leave')||!v('ct_lclass')||!v('ct_reason')||!v('ct_conduct'))return {err:'Please fill in date of leaving, class, reason and conduct.'};
+      if(d.adm&&v('ct_leave')<d.adm)return {err:'The date of leaving cannot be before the date of admission.'};
+      Object.assign(d,{leave:v('ct_leave'),lclass:v('ct_lclass'),reason:v('ct_reason'),conduct:v('ct_conduct'),rem:v('ct_rem'),strike:!!$('ct_strike').checked});
+    }else if(k==='char'){
+      if(!v('ct_from')||!v('ct_conduct'))return {err:'Please fill in the starting date and the conduct.'};
+      if(v('ct_to')&&v('ct_to')<v('ct_from'))return {err:'"Studied up to" cannot be before "Studied from".'};
+      Object.assign(d,{from:v('ct_from'),to:v('ct_to'),conduct:v('ct_conduct')});
+    }else{
+      if(!v('ct_bclass')||!v('ct_session'))return {err:'Please fill in the class and the session.'};
+      Object.assign(d,{bclass:v('ct_bclass'),session:v('ct_session'),purpose:v('ct_purpose')});
+    }
+    return {kind:k,d:d,student:s};
+  }
+  function ctHTML(kind,no,d){
+    var si=RP.si||{},he=d.gender==='F',his=he?'her':'his',His=he?'Her':'His',him=he?'her':'him',so=he?'D/o':'S/o';
+    var who='<b>'+esc(d.name)+'</b>, '+so+' <b>'+esc(d.father)+'</b>, bearing Admission / Registration No. <b>'+esc(d.reg)+'</b>',body;
+    if(kind==='slc')body='<p>This is to certify that '+who+', was a student of this school.</p><table class="ctt">'+[['Date of birth (in figures)',dmy(d.dob)],['Date of birth (in words)',dobWords(d.dob)],['Date of admission',dmy(d.adm)],['Class at the time of admission',d.admClass],['Class at the time of leaving',d.lclass],['Date of leaving',dmy(d.leave)],['Reason for leaving',d.reason],['Conduct',d.conduct],['Remarks',d.rem||'']].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table><p>This certificate is issued on '+dmy(d.issued)+' at the request of the parent / guardian.</p>';
+    else if(kind==='char')body='<p>This is to certify that '+who+', '+(d.to?'was':'is')+' a student of this school '+(d.to?'from <b>'+dmy(d.from)+'</b> to <b>'+dmy(d.to)+'</b>':'since <b>'+dmy(d.from)+'</b>')+'.</p><p>'+His+' character and conduct during this period remained <b>'+esc(d.conduct)+'</b>. We wish '+him+' success in life.</p><p>This certificate is issued on '+dmy(d.issued)+'.</p>';
+    else body='<p>This is to certify that '+who+', is a bonafide student of this school and is studying in Class <b>'+esc(d.bclass)+'</b> during the session <b>'+esc(d.session)+'</b>.</p><p>'+His+' date of birth according to the school record is <b>'+dmy(d.dob)+'</b> ('+dobWords(d.dob)+').</p><p>This certificate is issued on '+dmy(d.issued)+(d.purpose?' for the purpose of '+esc(d.purpose):'')+'.</p>';
+    return '<div class="ctb"><div class="cthead"><h1>'+esc(si.name||me.school.name)+'</h1><p>'+[si.emis?'EMIS Code: '+esc(si.emis):'',si.address?esc(si.address):'',si.tehsil?'Tehsil: '+esc(si.tehsil):'',si.district?'District: '+esc(si.district):''].filter(Boolean).join(' · ')+'</p></div><h2 class="cttitle">'+CTK[kind][0].toUpperCase()+'</h2><div class="ctmeta"><span>Certificate No: <b>'+esc(no)+'</b></span><span>Date: <b>'+dmy(d.issued)+'</b></span></div><div class="ctbody">'+body+'</div><table class="ctsig"><tr><td>Prepared by (Clerk)</td><td>School stamp</td><td>Headmaster / Principal</td></tr></table><p class="ctnote">Prepared by the school office. Valid only with the signature of the Headmaster / Principal and the school stamp.</p></div>';
+  }
+  function ctDoc(c){return '<div class="ctp ctprint">'+ctHTML(c.kind,ctNo(c.kind,c.cert_no),c.data)+'</div>'}
+  function ctPrintClean(){var a=$('ctPrintArea'),st=$('ctPrintStyle');if(a)a.innerHTML='';if(st)st.remove()}
+  function ctPrintNow(html){
+    ctPrintClean();var a=$('ctPrintArea');if(!a){a=document.createElement('div');a.id='ctPrintArea';document.body.appendChild(a)}
+    a.innerHTML=html;var st=document.createElement('style');st.id='ctPrintStyle';
+    st.textContent='@media print{@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0}body>*:not(#ctPrintArea){display:none!important}#ctPrintArea{display:block!important}#ctPrintArea,#ctPrintArea *{visibility:visible!important}}';
+    document.head.appendChild(st);var done=function(){window.removeEventListener('afterprint',done);ctPrintClean()};window.addEventListener('afterprint',done);window.print();
+  }
+  function ctPdf(c){
+    if(!window.html2pdf){alert('PDF tool could not load. Use Print A4 and choose Save as PDF.');return}
+    html2pdf().set({margin:0,filename:ctNo(c.kind,c.cert_no)+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(ctDoc(c),'string').save();
+  }
+  function ctShow(c,unsaved){
+    CT.prev=c;var no=unsaved?c.no:ctNo(c.kind,c.cert_no);
+    $('ctprev').innerHTML='<div class="tb"><b style="padding:0 6px">'+esc(no)+(c.void?' (cancelled)':'')+'</b>'+(unsaved?'<span class="hintline" style="margin:0 8px">Preview only. The number is given when you save.</span>':(c.void?'':'<button type="button" class="pri" id="ctvPrint">Print A4</button><button type="button" id="ctvPdf">Download PDF</button>'))+'<button type="button" id="ctvClose">Close</button></div><div class="pagewrap" style="margin-bottom:18px"><div class="ctp">'+ctHTML(c.kind,no,c.data||c.d)+'</div></div>';
+    $('ctprev').scrollIntoView({behavior:'smooth'});
+  }
+  function ctNext(k){return CT.certs.reduce(function(m,x){return x.kind===k?Math.max(m,x.cert_no):m},0)+1}
+  async function ctIssue(mode){
+    var c=ctCollect();if(c.err){show('ctMsg',c.err);return}
+    var dup=CT.certs.filter(function(x){return !x.void&&x.kind===c.kind&&x.student===c.student.id})[0];
+    if(dup&&!confirm('A '+CTK[c.kind][0]+' was already issued to this student (No. '+ctNo(dup.kind,dup.cert_no)+' on '+dmy(dup.issued_date)+'). Issue another one?'))return;
+    if(c.kind==='slc'&&c.d.strike&&!confirm('This will mark '+c.student.name+' as LEFT school (struck off the roll) on '+dmy(c.d.leave)+'. Continue?'))return;
+    var r;
+    for(var t=0;t<3;t++){
+      r=await sb.from('certificates').insert({school:me.school.id,kind:c.kind,cert_no:ctNext(c.kind),student:c.student.id,issued_date:c.d.issued,data:c.d}).select('id,cert_no').single();
+      if(!r.error)break;if(r.error.code!=='23505')break;await ctLoad();
+    }
+    if(r.error){show('ctMsg','Could not save the certificate. Please try again.');return}
+    var up={};if(!c.student.gender)up.gender=c.d.gender;
+    if(c.kind==='slc'&&c.d.strike)Object.assign(up,{status:'left',leave_date:c.d.leave,leave_class:c.d.lclass,leave_reason:c.d.reason,conduct:c.d.conduct});
+    if(Object.keys(up).length)await sb.from('students').update(up).eq('id',c.student.id);
+    await ctLoad();var cert=CT.certs.filter(function(x){return x.id===r.data.id})[0];
+    ctShow(cert);ctList();toast('Saved · '+ctNo(cert.kind,cert.cert_no));
+    if(mode==='print')ctPrintNow(ctDoc(cert));else if(mode==='pdf')ctPdf(cert);
+  }
+  function ctList(){
+    var q=CT.iq.toLowerCase(),a=CT.certs.filter(function(x){return (CT.sv||!x.void)&&(!q||(ctNo(x.kind,x.cert_no)+' '+x.data.name+' '+x.data.reg).toLowerCase().indexOf(q)>=0)});
+    $('ctlist').innerHTML=a.length?'<div class="tblwrap"><table class="tbl"><tr><th>No.</th><th>Certificate</th><th>Student</th><th>Reg no</th><th>Date</th><th></th></tr>'+a.map(function(x){return '<tr'+(x.void?' class="vd"':'')+'><td><b>'+ctNo(x.kind,x.cert_no)+'</b>'+(x.void?'<br><span class="bdg bad">Cancelled</span> <small>'+esc(x.void_reason)+'</small>':'')+'</td><td>'+CTK[x.kind][0]+'</td><td>'+esc(x.data.name)+'</td><td>'+esc(x.data.reg)+'</td><td>'+dmy(x.issued_date)+'</td><td><button class="del edit" data-ctview="'+x.id+'">View / print</button>'+(x.void?'':' <button class="del" data-ctvoid="'+x.id+'">Cancel</button>')+'</td></tr>'}).join('')+'</table></div>':empty('No certificates found','Certificates you issue are listed here.');
+  }
+  /* --- admission & withdrawal register --- */
+  function ctRegData(){
+    var f=CT.f,q=f.q.toLowerCase(),a=CT.stu.filter(function(s){return (!f.st||(f.st==='left'?s.status==='left':s.status!=='left'))&&(!f.cls||s.class===f.cls)&&(!q||(s.name+' '+s.father_name+' '+s.reg_no).toLowerCase().indexOf(q)>=0)}).sort(regSort);
+    return {a:a,d:{t:'Admission & Withdrawal Register'+(f.st==='left'?' – Struck off':f.st==='active'?' – On roll':''),h:['Reg / Admission no','Date of admission','Name of student','Father name','Date of birth','Class admitted','Address','Date of leaving','Class at leaving','Reason for leaving','Conduct'],r:a.map(function(s){return [s.reg_no,dmy(s.admission_date),s.name,s.father_name,dmy(s.dob),s.admit_class||s.class,s.address||'',dmy(s.leave_date),s.leave_class||'',s.leave_reason||'',s.conduct||'']}),s:'Students: '+a.length+' · On roll: '+a.filter(function(s){return s.status!=='left'}).length+' · Struck off: '+a.filter(function(s){return s.status==='left'}).length}};
+  }
+  function ctRegTab(){
+    var cl=uniq(CT.stu.map(function(s){return s.class})).sort(cn);
+    $('ctwork').innerHTML='<div id="ctso"></div><div class="tb"><input id="ct_rq" class="tbt" type="search" placeholder="Search name, father or reg no"><select id="ct_rst"><option value="">All students</option><option value="active">On roll</option><option value="left">Struck off</option></select><select id="ct_rcls">'+so(cl,CT.f.cls,'All classes')+'</select><button type="button" class="pri" id="ctrPrint">Print register</button><button type="button" id="ctrPdf">PDF</button><button type="button" id="ctrCsv">CSV</button></div><div id="ctreg"></div>';
+    $('ct_rq').value=CT.f.q;$('ct_rst').value=CT.f.st;ctRegDraw();
+  }
+  function ctRegDraw(){
+    var x=ctRegData(),a=x.a;
+    $('ctreg').innerHTML=a.length?'<p style="margin-bottom:8px;color:var(--muted)">'+esc(x.d.s)+'</p><div class="tblwrap"><table class="tbl"><tr>'+x.d.h.map(function(h){return '<th>'+h+'</th>'}).join('')+'<th></th></tr>'+a.map(function(s,i){return '<tr'+(s.status==='left'?' class="vd"':'')+'>'+x.d.r[i].map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'<td>'+(s.status==='left'?'<button class="del edit" data-ctre="'+s.id+'">Re-admit</button>':'<button class="del" data-ctso="'+s.id+'">Strike off</button>')+'</td></tr>'}).join('')+'</table></div>':empty('No students found','Students you add in Student Management appear in this register.');
+  }
+  function ctSoPanel(){
+    var s=CT.stu.filter(function(x){return x.id===CT.so})[0];
+    $('ctso').innerHTML=s?'<form id="ctSoForm" class="formcard" style="margin-bottom:16px" novalidate><h3 style="margin-bottom:10px">Strike off: '+esc(s.name)+' (Reg '+esc(s.reg_no)+')</h3><div class="grid g3">'+fld('so_date','Date of leaving','date',1)+fld('so_class','Class at leaving','text',1)+fld('so_reason','Reason for leaving','text',1,'e.g. Transfer to another school')+fld('so_cond','Conduct','text',1,'e.g. Good')+'</div><button class="btn btn-dark" type="submit">Mark as left</button> <button class="btn btn-line" type="button" id="ctSoNo">Cancel</button><div class="msg" id="soMsg" role="status"></div></form>':'';
+    if(s){$('so_date').value=today();$('so_class').value=s.class;$('so_cond').setAttribute('list','ct_cond')}
+  }
+  /* --- class promotion --- */
+  function nextCls(c){var m=String(c).trim().match(/^(\d+)\s*(?:st|nd|rd|th)?(.*)$/i);if(!m)return '';var n=+m[1]+1,sf=(n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');return n+sf+m[2]}
+  function ctPromoTab(){
+    var act=CT.stu.filter(function(s){return s.status!=='left'}),cl=uniq(act.map(function(s){return s.class})).sort(cn),last=CT.promo.filter(function(p){return !p.undone_at})[0];
+    $('ctwork').innerHTML=(last?'<div class="formcard" style="margin-bottom:16px"><b>Latest promotion:</b> '+esc(last.label||'')+' · '+dmy(last.promoted_on)+' · '+last.moves.length+' students <button class="btn btn-line" type="button" id="ctUndo" style="margin-left:10px;padding:6px 14px">Undo this promotion</button></div>':'')+
+    (cl.length?'<form id="ctPrForm" class="formcard" novalidate><h3 style="margin-bottom:6px">Promote classes at the end of the year</h3><p class="hintline" style="margin-bottom:10px">Choose where each class moves. Tick "Passed out" for the last class: those students are struck off the roll. Leave "Move to" empty to keep a whole class where it is.</p><div class="tblwrap"><table class="tbl"><tr><th>Class now</th><th>Students</th><th>Move to class</th><th>Passed out</th></tr>'+cl.map(function(c){var n=nextCls(c),out=parseInt(c)>=10;return '<tr><td><b>'+esc(c)+'</b></td><td>'+act.filter(function(s){return s.class===c}).length+'</td><td><input class="pr-to" data-pc="'+esc(c)+'" value="'+esc(out?'':n)+'"'+(out?' disabled':'')+'></td><td><input type="checkbox" class="pr-out" data-pc="'+esc(c)+'" style="width:auto"'+(out?' checked':'')+'></td></tr>'}).join('')+'</table></div><div class="grid g3" style="margin-top:12px">'+fld('pr_label','Session (optional)','text',0,'e.g. 2026-27 to 2027-28')+fld('pr_date','Date','date',1)+'</div><div class="field"><label for="pr_keep">Students who stay in the same class (registration numbers separated by commas)</label><input id="pr_keep" type="text" placeholder="e.g. 101, 117"></div><button class="btn btn-dark" type="submit">Promote now</button><div class="msg" id="prMsg" role="status"></div></form>':empty('No students on the roll','Add students first.'))+
+    (CT.promo.length?'<h3 style="margin:20px 0 8px">Earlier promotions</h3><div class="tblwrap"><table class="tbl"><tr><th>Date</th><th>Session</th><th>Students moved</th><th>Status</th></tr>'+CT.promo.map(function(p){return '<tr><td>'+dmy(p.promoted_on)+'</td><td>'+esc(p.label||'')+'</td><td>'+p.moves.length+'</td><td><span class="bdg '+(p.undone_at?'mut':'ok')+'">'+(p.undone_at?'Undone':'Done')+'</span></td></tr>'}).join('')+'</table></div>':'');
+    if($('pr_date'))$('pr_date').value=today();
+  }
+  async function ctPromote(){
+    var plan=[],cnt=0,outc=0,keep=$('pr_keep').value.split(',').map(function(x){return x.trim()}).filter(Boolean);
+    document.querySelectorAll('.pr-out').forEach(function(o){
+      var c=o.dataset.pc,to=document.querySelector('.pr-to[data-pc="'+c+'"]').value.trim(),n=CT.stu.filter(function(s){return s.status!=='left'&&s.class===c&&keep.indexOf(String(s.reg_no))<0}).length;
+      if(o.checked){plan.push({from:c,to:null});outc+=n}else if(to&&to!==c){plan.push({from:c,to:to});cnt+=n}
+    });
+    if(!plan.length){show('prMsg','Nothing to promote. Type a class in "Move to" or tick "Passed out".');return}
+    if(!$('pr_date').value){show('prMsg','Please enter the date.');return}
+    if(!confirm('Move '+cnt+' students to the next class'+(outc?' and strike off '+outc+' students as passed out':'')+'?\nYou can undo the latest promotion afterwards.'))return;
+    var r=await sb.rpc('promote_students',{p_plan:plan,p_keep:keep,p_label:$('pr_label').value.trim()||null,p_date:$('pr_date').value});
+    if(r.error){show('prMsg','Could not promote: '+r.error.message);return}
+    await ctLoad();ctPromoTab();toast(r.data+' students updated');
+  }
+  var roObs=new MutationObserver(function(){
+    if(!me||me.urole!=='head')return;
+    document.querySelectorAll('#dbody .cmpaper input,#dbody .cmpaper textarea,#dbody .regt input,#dbody .regt textarea,#dbody .sheet input,#dbody #rg_open').forEach(function(i){i.readOnly=true});
+    var d=$('dpage');if(d)d.contentEditable='false';
+  });
+  roObs.observe($('dbody'),{childList:true,subtree:true});
+  pd.addEventListener('click',async function(e){
+    var t=e.target,id=t.id,x;
+    if(x=t.closest('[data-ctt]')){CT.tab=x.dataset.ctt;CT.so=null;ctTab()}
+    else if(id==='ctSave')ctIssue('print');else if(id==='ctPdf')ctIssue('pdf');
+    else if(id==='ctvClose')$('ctprev').innerHTML='';
+    else if(id==='ctvPrint')ctPrintNow(ctDoc(CT.prev));else if(id==='ctvPdf')ctPdf(CT.prev);
+    else if(x=t.closest('[data-ctview]'))ctShow(CT.certs.filter(function(c){return String(c.id)===x.dataset.ctview})[0]);
+    else if(x=t.closest('[data-ctvoid]')){var c=CT.certs.filter(function(y){return String(y.id)===x.dataset.ctvoid})[0],why=prompt('Cancelling keeps the certificate number in the register. Please type the reason:');if(!why||!why.trim())return;await sb.from('certificates').update({void:true,void_reason:why.trim(),voided_at:new Date().toISOString()}).eq('id',c.id);await ctLoad();ctList();toast('Certificate cancelled')}
+    else if(x=t.closest('[data-ctso]')){CT.so=+x.dataset.ctso;ctSoPanel();$('ctso').scrollIntoView({behavior:'smooth'})}
+    else if(id==='ctSoNo'){CT.so=null;ctSoPanel()}
+    else if(x=t.closest('[data-ctre]')){var s=CT.stu.filter(function(y){return String(y.id)===x.dataset.ctre})[0];if(!confirm('Re-admit '+s.name+'? The student returns to the roll and the leaving details are cleared.'))return;await sb.from('students').update({status:'active',leave_date:null,leave_class:null,leave_reason:null}).eq('id',s.id);await ctLoad();ctRegDraw();toast('Student re-admitted')}
+    else if(id==='ctrPrint')tOut(ctRegData().d,'print');else if(id==='ctrPdf')tOut(ctRegData().d,'pdf');else if(id==='ctrCsv')tOut(ctRegData().d,'csv');
+    else if(id==='ctUndo'){if(!confirm('Undo the latest promotion? Students who are still where it left them go back to their old class.'))return;var r=await sb.rpc('undo_last_promotion');if(r.error){toast('Could not undo: '+r.error.message);return}await ctLoad();ctPromoTab();toast(r.data+' students restored')}
+  });
+  pd.addEventListener('input',function(e){
+    var i=e.target;
+    if(i.id==='ct_q'){CT.sq=i.value;$('ct_stu').innerHTML=ctStuOpts()}
+    else if(i.id==='ct_iq'){CT.iq=i.value;ctList()}
+    else if(i.id==='ct_rq'){CT.f.q=i.value;ctRegDraw()}
+  });
+  pd.addEventListener('change',function(e){
+    var i=e.target;
+    if(i.id==='ct_kind')ctExtra();
+    else if(i.id==='ct_stu'){CT.stuId=i.value;var s=ctStu();$('ct_gen').value=(s&&s.gender)||'';ctExtra()}
+    else if(i.id==='ct_sv'){CT.sv=i.checked;ctList()}
+    else if(i.id==='ct_rst'){CT.f.st=i.value;ctRegDraw()}else if(i.id==='ct_rcls'){CT.f.cls=i.value;ctRegDraw()}
+    else if(i.classList&&i.classList.contains('pr-out')){document.querySelector('.pr-to[data-pc="'+i.dataset.pc+'"]').disabled=i.checked}
+  });
+  pd.addEventListener('submit',async function(e){
+    var f=e.target.id;
+    if(f==='ctForm'){e.preventDefault();var c=ctCollect();if(c.err){show('ctMsg',c.err);return}$('ctMsg').classList.remove('show');ctShow({kind:c.kind,no:ctNo(c.kind,ctNext(c.kind)),d:c.d},true)}
+    else if(f==='ctSoForm'){
+      e.preventDefault();var v=function(i){return $(i).value.trim()};
+      if(!v('so_date')||!v('so_class')||!v('so_reason')||!v('so_cond')){show('soMsg','Please fill in all four boxes.');return}
+      var r=await sb.from('students').update({status:'left',leave_date:v('so_date'),leave_class:v('so_class'),leave_reason:v('so_reason'),conduct:v('so_cond')}).eq('id',CT.so);
+      if(r.error){show('soMsg','Could not save. Please try again.');return}CT.so=null;await ctLoad();ctRegTab();toast('Student struck off the roll');
+    }
+    else if(f==='ctPrForm'){e.preventDefault();ctPromote()}
+  });
   async function loadRecs(){
     var r=await sb.from('records').select('*').eq('module',features[view].t).order('created_at',{ascending:false}),l=$('rlist');if(!l)return;
     if(r.error){l.textContent='Could not load records. Please try again.';return}
@@ -1868,7 +2175,7 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     var a=$('abody');a.textContent='Loading…';
     var sc=(await sb.from('schools').select('*').order('created_at',{ascending:false})).data||[],ms=(await sb.from('messages').select('*').order('created_at',{ascending:false})).data||[];
     var h='<div class="grid g3" style="margin-bottom:28px"><div class="card"><h3>'+sc.length+'</h3><p>Registered schools</p></div><div class="card"><h3>'+ms.length+'</h3><p>Contact messages</p></div></div><h3>Registered schools</h3>';
-    h+=sc.length?'<div class="tblwrap"><table class="tbl"><tr><th>School ID</th><th>School name</th><th>Clerk</th><th>Username</th><th>Registered</th><th></th></tr>'+sc.map(function(x){return '<tr><td>'+esc(x.school_id)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.clerk)+'</td><td>'+esc(x.username)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><button class="del" data-del="'+x.id+'">Remove</button></td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><h3>No schools yet</h3><p>Schools appear here after they register.</p></div>';
+    h+=sc.length?'<div class="tblwrap"><table class="tbl"><tr><th>School ID</th><th>School name</th><th>Clerk</th><th>Username</th><th>Registered</th><th></th></tr>'+sc.map(function(x){return '<tr><td>'+esc(x.school_id)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.clerk)+'</td><td>'+esc(x.username)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td><td><button class="del edit" data-areset="'+x.id+'">Reset password</button> <button class="del" data-del="'+x.id+'">Remove</button></td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><h3>No schools yet</h3><p>Schools appear here after they register.</p></div>';
     h+='<h3 style="margin-top:32px">Contact messages</h3>';
     h+=ms.length?'<div class="tblwrap"><table class="tbl"><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>'+ms.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.email)+'</td><td style="white-space:normal;min-width:240px">'+esc(x.message)+'</td><td>'+new Date(x.created_at).toLocaleDateString()+'</td></tr>'}).join('')+'</table></div>':'<div class="empty" style="margin-top:14px"><p>No messages yet.</p></div>';
     a.innerHTML=h;
@@ -1917,10 +2224,12 @@ function setv(o){for(var k in o){var e=$(k);if(e)e.value=o[k]==null?'':o[k]}}
     e.preventDefault();var id=$('lid').value.trim(),u=$('lu').value.trim(),p=$('lp').value;
     if(!id||!u||!p){show('loginMsg','Please fill in School ID, username and password.');return}
     if(!sb){show('loginMsg',NOSB);return}
-    var r=await sb.auth.signInWithPassword({email:id+MAIL,password:p}),bad='School ID, username or password is incorrect.';
+    var bad='School ID, username or password is incorrect.',lr=await sb.rpc('login_email',{p_school:id,p_user:u}),em=lr.error?id+MAIL:lr.data;
+    if(!em){show('loginMsg',bad);return}
+    var r=await sb.auth.signInWithPassword({email:em,password:p});
     if(r.error){show('loginMsg',bad);return}
-    var q=await sb.from('schools').select('username').eq('id',r.data.user.id).maybeSingle();
-    if(!q.data||q.data.username.toLowerCase()!==u.toLowerCase()){await sb.auth.signOut();show('loginMsg',bad);return}
+    await loadMe();
+    if(!me||me.role!=='school'||String(me.uname).toLowerCase()!==u.toLowerCase()){await sb.auth.signOut();me=null;show('loginMsg',bad);return}
     view=-1;location.hash='#dashboard';
   });
   $('adminForm').addEventListener('submit',async function(e){
